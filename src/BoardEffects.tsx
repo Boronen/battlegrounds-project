@@ -3,9 +3,9 @@ import type { Character } from "../shared/types";
 import { tribeFor } from "../shared/tribes";
 import "./board-effects.css";
 
-export const signatures: Record<number, [string, string]> = {
-  35: ["skid", "Időcsík"], 36: ["arc", "Villámív"],
-  392: ["flare", "Reflektorfény"], 393: ["echo", "Visszhanggyűrű"], 394: ["clock", "Óramű"],
+export const heroSignatures: Record<string, [string, string]> = {
+  "original-2": ["skid", "Időcsík"], "original-12": ["arc", "Villámív"],
+  "original-26": ["flare", "Reflektorfény"], "original-4": ["echo", "Visszhanggyűrű"], "original-1": ["clock", "Óramű"],
 };
 const props: Record<string, string> = {
   aberration: "Forgasd meg a csillagórát", beasts: "Érintsd meg a levelet",
@@ -39,11 +39,12 @@ export function Arrival({card}: {card:Character}) {
   )}</span>;
 }
 
-export function CombatEntrance() {
+export function CombatEntrance({heroId}: {heroId?: string | null}) {
+  const signature = heroSignatures[heroId || ""];
   const [visible,setVisible] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setVisible(false), 720);
     return () => clearTimeout(timer);
   }, []);
-  return visible ? <div className="combat-entrance"><span aria-hidden="true" className="fx-strip" style={{backgroundImage:sprite("combat")}}/><strong>Harc kezdődik</strong></div> : null;
+  return visible ? <div className="combat-entrance"><span aria-hidden="true" className="fx-strip" style={{backgroundImage:sprite("combat")}}/>{signature && <span aria-hidden="true" className="entrance-signature fx-strip" style={{backgroundImage:sprite("entrance-"+signature[0])}}/>}<strong>Harc kezdődik</strong></div> : null;
 }

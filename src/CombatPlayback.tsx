@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { signatures, sprite } from "./BoardEffects";
+import { heroSignatures, sprite } from "./BoardEffects";
 import type { CombatBeat } from "./combat-presentation";
 
 export function CombatPlayback({
@@ -7,11 +7,15 @@ export function CombatPlayback({
   speed,
   onImpact,
   beatKey,
+  ownHeroId,
+  enemyHeroId,
 }: {
   beat: CombatBeat;
   speed: number;
   onImpact: (key: string) => void;
   beatKey: string;
+  ownHeroId?: string | null;
+  enemyHeroId?: string | null;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -29,7 +33,8 @@ export function CombatPlayback({
     const defender = unit(attack?.target);
     let animation: Animation | undefined;
     let flight: HTMLSpanElement | undefined;
-    const signature = signatures[Number(actor?.dataset.characterId)];
+    const ownSide = actor?.matches(".board, .player-hero") || actor?.closest(".player-hero");
+    const signature = heroSignatures[(ownSide ? ownHeroId : enemyHeroId) || ""];
     if (signature && actor && defender) {
       const field = arena.getBoundingClientRect();
       const from = (reduced ? defender : actor).getBoundingClientRect();
@@ -99,6 +104,6 @@ export function CombatPlayback({
       actor?.classList.remove("combat-striker");
       images.forEach((image) => image.remove());
     };
-  }, [beat, speed, onImpact, beatKey]);
+  }, [beat, speed, onImpact, beatKey, ownHeroId, enemyHeroId]);
   return <span ref={anchor} hidden />;
 }

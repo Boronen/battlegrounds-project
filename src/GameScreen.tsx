@@ -1,7 +1,7 @@
 import { CombatPlayback } from "./CombatPlayback";
 import "./combat-preview.css";
 import { useGameConnection } from "./useGameConnection";
-import { ArenaProp, CombatEntrance, MinionFrame } from "./BoardEffects";
+import { ArenaProp, CombatEntrance, heroSignatures } from "./BoardEffects";
 import { UnitCard } from "./UnitCard";
 import { Link, useNavigate } from "react-router";
 
@@ -647,7 +647,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                 aria-label={`Játékaréna – ${arena.name}`}
               >
                 {state && (state.phase === "recruit" || state.phase === "combat") && <ArenaProp key={arena.id} id={arena.id}/>}
-                {state?.phase === "combat" && <CombatEntrance key={state.matchId + state.round}/>}
+                {state?.phase === "combat" && <CombatEntrance heroId={h?.id} key={state.matchId + state.round}/>}
                 {state?.phase === "hero" && (
                   <div className="hero-selection">
                     <h1>Válassz hőst!</h1>
@@ -666,6 +666,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                           <button
                             key={id}
                             className="hero-offer"
+                            data-hero-id={id}
                             onClick={() =>
                               send({ type: "chooseHero", heroId: id })
                             }
@@ -680,6 +681,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                               <HeroMediaBadges id={id} />
                             </h2>
                             <em>{candidate.title}</em>
+                            {heroSignatures[id] && <small className="hero-fx-label">✦ {heroSignatures[id][1]} · támadás és harci belépő</small>}
                             <p>{candidate.text}</p>
                             <span className="hero-armor">
                               ◈ {candidate.armor} páncél
@@ -955,6 +957,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                       <strong>
                         {h?.name}
                         <HeroMediaBadges id={h?.id} />
+                        {h && heroSignatures[h.id] && <span className="hero-fx-mark" title={heroSignatures[h.id][1]} aria-label={"Egyedi támadás: "+heroSignatures[h.id][1]}>✦</span>}
                       </strong>
                       {state.phase === "recruit" && (
                         <button
@@ -1062,6 +1065,8 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                 )}
                 {state?.phase === "combat" && beat && (
                   <CombatPlayback
+                    ownHeroId={h?.id}
+                    enemyHeroId={state.opponent?.heroId}
                     key={beatKey}
                     beat={beat}
                     speed={speed}

@@ -15,13 +15,20 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${port}/#/gyakorlas`);
   await page.getByRole("button",{name:"Mérkőzés indítása"}).click();
+  await page.locator(".hero-offer").first().waitFor();
+  const session = [...server.sessions.values()][0];
+  const m = session.match;
+  for (const offers of [["original-2","original-12","original-26"],["original-4","original-1","original-3"]]) {
+    m.players[0].heroOffers=offers;
+    await page.reload();
+    await page.locator(".hero-offer").first().waitFor();
+    assert.equal(await page.locator(".hero-fx-label").count(),offers.includes("original-3") ? 2 : 3);
+  }
   await page.locator(".hero-offer").first().click();
   await page.locator(".shop .unit").first().click();
   await page.locator(".hand .unit").first().click();
   await page.locator(".board .arrival-fx .fx-strip").first().waitFor();
   await page.locator(".board .arrival-fx").waitFor({state:"detached"});
-  const session = [...server.sessions.values()][0];
-  const m = session.match;
   session.paused = true;
   let boardSlot: {x:number;y:number;width:number;height:number} | null = null;
   for (const arena of ARENAS) {
@@ -40,21 +47,23 @@ try {
     await prop.click();
     assert.match(await prop.locator(".activated").evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp("activate-"+arena.id));
   }
-  for (const id of [35,36,392,393,394]) {
+  for (const [id,sprite] of [["original-2","skid"],["original-12","arc"],["original-26","flare"],["original-4","echo"],["original-1","clock"]]) {
     const player=m.players[0], enemy=m.players[1];
-    player.board=[makeUnit(m,id),makeUnit(m,id)];
+    player.heroId=id;
+    player.board=[makeUnit(m,35),makeUnit(m,35)];
     enemy.board=[{...makeUnit(m,35),health:40}];
     const events=fight(player.board,enemy.board,42).events;
     m.phase="combat";
     m.battles=[{leftId:player.id,rightId:enemy.id,ghost:false,events,winner:null,damage:0}];
     await page.reload();
-    await page.locator(".combat-entrance").waitFor();
+    await page.locator(".combat-entrance .entrance-signature").waitFor();
+    assert.match(await page.locator(".entrance-signature").getAttribute("style") || "",new RegExp(sprite));
     await page.locator(".tools-toggle").click();
     const step=page.getByRole("button",{name:"Esemény léptetése"});
     for(let i=0;i<events.length && !await page.locator(".signature-flight").count();i++) await step.click();
     const flight=page.locator(".signature-flight");
     assert.equal(await flight.getAttribute("data-target"),enemy.board[0].uid);
-    assert.ok(await page.locator(".board .signature-mark").count());
+    assert.match(await flight.getAttribute("style") || "",new RegExp(sprite));
   }
   assert.deepEqual(errors,[]);
   console.log("10 arena interactions, hand placement and 5 targeted signature attacks passed");

@@ -1,4 +1,4 @@
-import { Arrival, MinionFrame, signatures } from "./BoardEffects";
+import { Arrival, MinionFrame } from "./BoardEffects";
 import { CardPreview } from "./CardPreview";
 import type { CombatEvent, Player, Unit } from "../shared/types";
 import { unitDefinition } from "../shared/catalog";
@@ -56,7 +56,6 @@ export function UnitCard({
     <div
       key={u.uid}
       data-unit-id={u.uid}
-      data-character-id={u.characterId}
       data-shop-match={shopMatch || undefined}
       className={`unit-wrap ${area} ${selected ? "selected" : ""} ${active ? "attacking" : ""} ${u.health <= 0 ? "dying" : ""} ${temporary ? "combat-buffed" : ""} ${permanent ? "permanent-buffed" : ""}`}
     >
@@ -93,7 +92,6 @@ export function UnitCard({
         </span>
         <TribeSurface tribe={tribeFor(c)} />
         <MinionFrame card={c} />
-        {signatures[c.id] && <span className="signature-mark" title={signatures[c.id][1]}>✦</span>}
         <TimingIcon trigger={c.ability.trigger} />
         <KeywordBadges keywords={u.keywords} compact />
         <span className="unit-name">
@@ -135,7 +133,6 @@ export function UnitCard({
           {c.name}
           {u.golden ? " • Arany" : ""}
         </strong>
-        {signatures[c.id] && <p>✦ Egyedi támadás · {signatures[c.id][1]}</p>}
         <KeywordBadges keywords={u.keywords} />
         {minionAbility(u) && (
           <p>
