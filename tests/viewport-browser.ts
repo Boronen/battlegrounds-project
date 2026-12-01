@@ -45,6 +45,7 @@ try{
  }
  await page.setViewportSize({width:390,height:844});
  await shot('lobby-phone');
+ await page.getByText('Gyakorlómérkőzés beállításai',{exact:true}).click();
  await page.getByLabel('Játékmód').selectOption('manual');
  await page.getByLabel('Kezdőérték',{exact:false}).fill('62');
  await page.locator('.start-button').click();await page.locator('.hero-offer').first().waitFor();

@@ -10,6 +10,7 @@ try{
   const page=await browser.newPage({hasTouch:touch,viewport:touch?{width:390,height:844}:{width:1366,height:768}});
   const cdp=await page.context().newCDPSession(page);
   await page.goto('http://127.0.0.1:'+(server.http.address() as {port:number}).port);
+  await page.getByText('Gyakorlómérkőzés beállításai',{exact:true}).click();
   await page.getByLabel('Kezdőérték',{exact:false}).fill('1');
   await page.locator('.start-button:enabled').click();await page.locator('.hero-offer').first().click();
   await page.locator('.shop .unit').first().waitFor();

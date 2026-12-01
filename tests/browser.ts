@@ -8,6 +8,7 @@ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto('http://127.0.0.1:5173');await page.getByText('Szerver online',{exact:true}).waitFor();
  await page.screenshot({path:'test-results/welcome.png',fullPage:true});
+ await page.getByText('Gyakorlómérkőzés beállításai',{exact:true}).click();
  await page.getByLabel('Kezdőérték',{exact:false}).fill('1');
  await page.getByRole('button',{name:'Mérkőzés indítása'}).click();await page.getByRole('heading',{name:'Válassz hőst!'}).waitFor();await page.screenshot({path:'test-results/heroes.png',fullPage:true});
  await page.getByRole('button').filter({hasText:'Őt választom'}).first().click();await page.getByText('Kínálat • 3 arany / egység').waitFor();
