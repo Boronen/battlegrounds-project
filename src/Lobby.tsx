@@ -29,7 +29,7 @@ export function Lobby({ seed, setSeed, mode, setMode, connected, start, online }
                 <label>Kezdőérték (opcionális)<input value={seed} onChange={event => setSeed(event.target.value)} placeholder="Véletlen" inputMode="numeric" /></label>
               </div>
             </details>
-            {!connected && <span role="status">Kapcsolódás a játékszerverhez…</span>}
+            <span role="status" className="lobby-connection">{connected ? "Szerver online" : "Kapcsolódás a játékszerverhez…"}</span>
           </div>
           <div className="portrait-hand" aria-hidden="true">
             {[{ id: 5, icon: "swords" }, { id: 15, icon: "spark" }, { id: 1, icon: "shield" }].map(({ id, icon }) =>

@@ -41,7 +41,7 @@ try{
  await page.locator('.start-button:enabled').waitFor();
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});
-  await fit('lobby '+width);await hit(page.locator('.entry-card button'),'lobby '+width);
+  await fit('lobby '+width);await hit(page.locator('.opening-copy .start-button'),'lobby '+width);
  }
  await page.setViewportSize({width:390,height:844});
  await shot('lobby-phone');

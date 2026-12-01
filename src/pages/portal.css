@@ -184,3 +184,4 @@ body:has(.site-nav) .app-shell.is-lobby { background: #f6f7f5; }
   box-shadow: 0 0 0 7px #f4f3ed;
 }
 @media(max-width:760px) { .lobby-shelf .entry-card::before { width: 68px; } }
+.opening-copy .lobby-connection { font-size: 13px; color: #536057; }
