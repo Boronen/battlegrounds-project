@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, type Account } from "../api";
 import { useSession } from "./Layout";
+import { GameIcon } from "../GameIcon";
 import { Field, Form } from "./forms";
 
 export function AuthPage({ register = false }: { register?: boolean }) {
@@ -8,9 +9,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     navigate = useNavigate(),
     location = useLocation();
   return (
-    <main className="site-page">
+    <main className="site-page auth-page">
+      <aside className="auth-art" aria-hidden="true"><img src={register ? "/portraits/sketch/15.png" : "/portraits/sketch/1.png"} alt="" /></aside>
+      <div className="auth-fields">
       <h1>{register ? "Regisztráció" : "Belépés"}</h1>
-      <Form
+      <Form key={register ? "register" : "login"}
         label={register ? "Fiók létrehozása" : "Belépés"}
         submit={async (values) => {
           setUser(
@@ -21,7 +24,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       >
         {register && <Field name="name" label="Felhasználónév" />}
         <Field name="email" label="E-mail" type="email" />
-        <Field name="password" label="Jelszó" type="password" />
+        <Field name="password" label="Jelszó" type="password" autoComplete={register ? "new-password" : "current-password"} />
         {register && (
           <Field
             name="password_confirmation"
@@ -30,6 +33,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           />
         )}
       </Form>
+      <p className="auth-switch">{register ? "Már van fiókod?" : "Új játékos vagy?"} <Link state={location.state} to={register ? "/belepes" : "/regisztracio"}>{register ? "Belépés" : "Regisztráció"}</Link></p>
+      </div>
     </main>
   );
 }
@@ -37,11 +42,12 @@ export function OwnProfile() {
   const { user, setUser } = useSession();
   if (!user) return null;
   return (
-    <main className="site-page">
-      <h1>Saját profil</h1>
+    <main className="site-page profile-page">
+      <header className="profile-header"><GameIcon name={user.profile.avatar_key === "default_03" ? "crown" : user.profile.avatar_key === "default_02" ? "shield" : "swords"} size={54} /><div><small>Saját profil</small><h1>{user.profile.display_name || user.name}</h1></div><strong>{user.profile.rating} <small>rangpont</small></strong></header>
       <Link to={"/profil/" + user.name}>
         Nyilvános profil és meccselőzmények
       </Link>
+      <h2>Játékosadatok</h2>
       <Form
         label="Profil mentése"
         submit={async (values) =>

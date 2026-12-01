@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { api, ApiError, type Account } from "../api";
 import "./pages.css";
+import { GameIcon } from "../GameIcon";
 
 const Session = createContext<{
   user: Account | null;
@@ -30,7 +31,8 @@ export function Layout() {
     <Session.Provider value={{ user, setUser, loading }}>
       {!game && (
         <nav className="site-nav" aria-label="Fő navigáció">
-          <NavLink to="/" end>
+          <NavLink to="/" end className="portal-brand">
+            <GameIcon name="flag" size={28} />
             Csatatér
           </NavLink>
           <NavLink to="/gyakorlas">Gyakorlás</NavLink>
@@ -53,7 +55,7 @@ export function Layout() {
           ) : (
             <>
               <NavLink to="/belepes">Belépés</NavLink>
-              <NavLink to="/regisztracio">Regisztráció</NavLink>
+              <NavLink className="join-link" to="/regisztracio">Regisztráció</NavLink>
             </>
           )}
         </nav>

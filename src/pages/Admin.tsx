@@ -6,7 +6,7 @@ import { Field, Form, Pager } from "./forms";
 
 export function AdminLayout() {
   return (
-    <main className="site-page">
+    <main className="site-page admin-page">
       <h1>Adminisztráció</h1>
       <nav aria-label="Admin menü">
         {[
@@ -36,10 +36,7 @@ export function Overview() {
       <h2>Áttekintés</h2>
       <p>{error}</p>
       {data && (
-        <p>
-          {data.players} fiók · {data.running} aktív mérkőzés ·{" "}
-          {data.characters} karakter
-        </p>
+        <dl className="admin-totals">{[[data.players,"Játékos"],[data.running,"Aktív mérkőzés"],[data.characters,"Karakter"]].map(([value,label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       )}
     </>
   );

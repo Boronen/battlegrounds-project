@@ -1,5 +1,8 @@
-import {type ReactNode} from 'react';
+import {lazy, Suspense, type ReactNode} from 'react';
+
 import {GameIcon} from "./GameIcon";
+
+const ArenaDisplay = lazy(() => import("./pages/ArenaDisplay").then(module => ({default: module.ArenaDisplay})));
 
 interface LobbyProps {
  seed:string;
@@ -12,9 +15,10 @@ interface LobbyProps {
 }
 
 export function Lobby({seed,setSeed,mode,setMode,connected,start,online}:LobbyProps){
- return <section className="entry-lobby" aria-labelledby="lobby-title">
+ return <section className="entry-lobby portal-lobby" aria-labelledby="lobby-title">
   <div className="entry-content">
-   <header className="entry-heading"><h1 id="lobby-title">Játék indítása</h1><span className={`connection ${connected?'online':''}`}>{connected?'Szerver online':'Kapcsolódás…'}</span></header>
+   <header className="entry-heading"><h1 id="lobby-title">Csatatér</h1><span className={`connection ${connected?'online':''}`}>{connected?'Szerver online':'Kapcsolódás…'}</span></header>
+   <Suspense fallback={<div className="arena-display" aria-busy="true">Arénák betöltése…</div>}><ArenaDisplay /></Suspense>
    <div className="entry-modes">
     <section className="entry-card">
      <h2>Egyjátékos mérkőzés</h2>

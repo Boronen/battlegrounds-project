@@ -18,6 +18,8 @@ import {
 } from "./pages/Admin";
 import { GameScreen } from "./GameScreen";
 
+import "./pages/portal.css";
+
 function LiveGame() {
   const { id } = useParams();
   return <GameScreen key={id} matchId={Number(id)} />;

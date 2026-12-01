@@ -1,0 +1,137 @@
+/* Outside the match, the navigation and player pages share the table's felt and brass palette. */
+body:has(.site-nav) {
+  --felt: #132d2b;
+  --panel: #1d3834;
+  --line: #49615a;
+  --ivory: #faf3df;
+  --brass: #f0c77d;
+  --quiet: #becfc4;
+  background: var(--felt);
+  color: var(--ivory);
+  min-height: 100dvh;
+  overflow: auto;
+}
+.site-nav {
+  padding: 10px max(5vw, calc((100% - 1220px)/2));
+  gap: 5px 16px;
+  background: #102521;
+  border-bottom: 1px solid var(--line);
+}
+.site-nav a, .site-nav button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px;
+  color: var(--quiet); font-weight: 700; text-decoration: none;
+}
+.site-nav a.active, .site-nav a:hover { color: var(--ivory); text-decoration: underline; text-underline-offset: 6px; }
+.site-nav .portal-brand { font: 700 28px Alegreya, Georgia, serif; margin-right: auto; color: var(--ivory); }
+.site-nav .join-link { padding-inline: 16px; border: 1px solid #9a8865; border-radius: 4px; color: var(--brass); }
+.site-page {
+  width: min(94%, 960px); margin: clamp(24px, 5vw, 72px) auto;
+  padding: clamp(22px, 5vw, 64px); border: 1px solid var(--line); border-top: 3px solid #a68a55;
+  background: var(--panel); color: var(--ivory); border-radius: 5px; box-shadow: 0 16px 45px #06120e33;
+}
+.site-page h1, .portal-lobby .entry-heading h1 {
+  font: 600 clamp(38px, 5vw, 72px)/1.02 Alegreya, Georgia, serif; letter-spacing: -.035em; color: #fff3d4;
+}
+.site-page h2 { margin: 30px 0 12px; font-size: clamp(23px, 3vw, 32px); }
+.site-page :is(a,small), .site-notice { color: var(--brass); }
+.site-page label { color: var(--quiet); font-weight: 700; gap: 6px; }
+.site-page :is(input,select,textarea) {
+  min-height: 45px; background: #132a27; border-color: #637a6e; border-radius: 4px; color: var(--ivory);
+}
+.site-page textarea { min-height: 6rem; resize: vertical; }
+.site-page input[aria-invalid=true] { border-color: #ffae99; }
+.site-page [role=status]:not(:empty) { display: block; margin: 10px 0; color: #f7d8ab; }
+.site-page button, .portal-lobby .entry-card .start-button {
+  min-height: 44px; border-radius: 4px; background: #efc783; color: #26241c;
+  border: 1px solid #f6d795; box-shadow: 0 2px 0 #846637; font-weight: 800;
+}
+.site-page nav[aria-label="Lapozás"] button { background: transparent; color: var(--ivory); border-color: var(--line); box-shadow: none; }
+.site-page fieldset { gap: 15px; min-width: 0; }
+.site-page :focus-visible, .site-nav :focus-visible, .portal-lobby :focus-visible { outline: 3px solid #9de8d7; outline-offset: 3px; }
+.site-page.auth-page { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); padding: 0; overflow: hidden; }
+.auth-art {
+  background: #294941; display: grid; place-items: center; overflow: hidden; position: relative; min-height: 100%;
+  background-image: repeating-linear-gradient(45deg, transparent 0 20px,#9bb6a00a 20px 21px);
+}
+.auth-art img {
+  width: 75%; aspect-ratio: 3/4; object-fit: cover; object-position: center; border: 8px solid #dbcfad;
+  outline: 1px solid #8e7858; border-radius: 42% 42% 6px 6px; transform: rotate(-6deg);
+  box-shadow: 8px 12px 0 #132c27, 8px 12px 0 1px #988966;
+}
+.auth-fields { padding: clamp(24px, 5vw, 64px); }
+.auth-fields h1 { margin: 0 0 28px; }
+.auth-switch { border-top: 1px solid var(--line); margin: 24px 0 0; padding-top: 18px; }
+.auth-fields fieldset button { width: 100%; }
+.portal-title, .profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 30px; }
+.portal-title h1, .profile-header h1 { margin: 0; overflow-wrap: anywhere; }
+.profile-header { flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+.profile-header strong { margin-left: auto; color: var(--brass); font-size: 24px; }
+.profile-header small { display: block; font-size: 14px; }
+.profile-page form { padding-bottom: 18px; }
+.ranking-page>label { max-width: 29rem; }
+.ranking-list { padding: 0; margin: 26px 0; list-style: none; }
+.ranking-list li { display: grid; grid-template-columns: 3ch 1fr auto; align-items: center; gap: 16px; padding: 13px 10px; margin: 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ranking-list li>a { color: var(--ivory); font-weight: 750; }
+.ranking-list small { font-weight: 400; }
+.admin-page nav[aria-label="Admin menü"] { border-block: 1px solid var(--line); padding-block: 5px; gap: 4px 16px; }
+.admin-page nav a { display: inline-flex; align-items: center; min-height: 42px; }
+.admin-totals { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-block: 24px; }
+.admin-totals dt { color: var(--quiet); }
+.admin-totals dd { margin: 0; color: var(--brass); font: 600 42px Alegreya, Georgia, serif; }
+.entry-lobby.portal-lobby { background: #142e2b; padding: clamp(20px,4vw,70px); align-items: safe center; }
+.portal-lobby .entry-content { width: min(100%,1220px); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 20px clamp(22px,4vw,64px); align-items: start; }
+.portal-lobby .entry-heading { grid-column: 1; margin: 0; flex-wrap: wrap; align-items: center; }
+.portal-lobby .entry-heading h1 { margin: 0; text-shadow: none; }
+.portal-lobby .entry-modes { grid-column: 1; grid-row: 2; grid-template-columns: 1fr; gap: 16px; }
+.portal-lobby .entry-card { padding: 18px 0 0; border: 0; border-top: 1px solid #52695d; border-radius: 0; background: transparent; box-shadow: none; }
+.portal-lobby .entry-card a { color: #f0c77d; padding-block: 6px; }
+.portal-lobby .entry-card p { color: #c3d1c8; }
+.arena-display { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; margin: 0; padding: 10px; border: 1px solid #8b8268; background: #0c2321; border-radius: 9px; box-shadow: 0 15px 40px #07141060; }
+
+.arena-display figcaption { display: flex; gap: 8px; align-items: center; padding: 16px 8px 8px; }
+.arena-display figcaption span { flex: 1; }
+.arena-display small, .arena-display strong { display: block; }
+.arena-display small { color: #bdcfc4; }
+.arena-display strong { color: #f7eaca; font: 600 28px Alegreya,Georgia,serif; }
+.arena-display button { background: #1d3d37; border: 1px solid #61776c; color: #fff1d2; width: 44px; height: 44px; font: 28px/1 Georgia,serif; padding: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .site-page :is(button,input,select,textarea), .arena-display button, .site-nav a { transition: background-color 140ms, border-color 140ms, color 140ms; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-page *, .site-nav *, .portal-lobby * { animation: none !important; transition: none !important; }
+}
+@media(max-width:760px) {
+  .site-nav { padding: 8px 16px; gap: 2px 12px; }
+  .site-nav .portal-brand { font-size: 23px; }
+  .site-page.auth-page { grid-template-columns: 1fr; }
+  .auth-art { min-height: 0; height: 90px; place-items: start end; }
+  .auth-art img { width: 126px; margin: -20px 24px 0 0; }
+  .portal-lobby .entry-content { grid-template-columns: 1fr; }
+  .arena-display { grid-column: 1; grid-row: 3; }
+  .portal-lobby .entry-modes { grid-row: 2; }
+}
+body:has(.site-nav) .app-shell.is-lobby { height: auto; min-height: calc(100dvh - 65px); overflow: visible; grid-template-rows: auto 1fr; }
+body:has(.site-nav) .app-shell.is-lobby .entry-lobby { height: auto; min-height: 100%; }
+
+.is-lobby .feedback { pointer-events: none; }
+.is-lobby .feedback button { pointer-events: auto; }
+.arena-display picture { display: block; }
+.arena-display picture img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.arena-window { overflow: hidden; border-radius: 4px; background: #102522; }
+.arena-display .atlas-trigger { width: auto; height: auto; min-height: 36px; margin: 4px 8px; padding: 4px 0; border: 0; background: transparent; color: #efcf97; font: 700 14px "Nunito Sans", sans-serif; text-decoration: underline; text-underline-offset: 4px; }
+.atlas-shade { position: fixed; inset: 0; background: #071412c9; z-index: 110; }
+.atlas-panel { position: fixed; z-index: 111; inset: 0; margin: auto; width: min(94vw, 840px); height: fit-content; max-height: 88dvh; overflow: auto; overscroll-behavior: contain; padding: clamp(16px,3vw,32px); background: #18332e; color: #faf3df; border: 1px solid #879482; border-radius: 10px; box-shadow: inset 0 1px #ffffff30, 0 24px 80px #06120d80; }
+.atlas-panel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.atlas-panel h2 { margin: 0; font: 600 38px/1.1 Alegreya, Georgia, serif; }
+.atlas-panel header button { width: 44px; height: 44px; background: transparent; border-color: #698075; color: #faf3df; font-size: 22px; }
+.atlas-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 12px; }
+.atlas-option { text-align: left; padding: 5px; background: #102622; border-color: #54665c; color: #faedce; }
+.atlas-option[aria-pressed=true] { border-color: #edc27a; box-shadow: inset 0 0 0 1px #edc27a; }
+.atlas-option img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.atlas-option span { display: block; padding: 8px 4px 4px; }
+.atlas-panel :focus-visible { outline: 3px solid #9de8d7; outline-offset: 2px; }
+@supports (backdrop-filter: blur(6px)) { .atlas-shade { backdrop-filter: blur(6px); background: #07141299; } }
+@media(prefers-reduced-motion:no-preference) {
+  .atlas-panel[data-state=open] { animation: atlas-open 180ms ease-out; }
+  @keyframes atlas-open { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+}

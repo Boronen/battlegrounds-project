@@ -49,7 +49,7 @@ export function Form({
     <form onSubmit={handle}>
       <fieldset disabled={busy}>
         <FieldErrors.Provider value={fields}>{children}</FieldErrors.Provider>
-        <button>{label}</button>
+        <button aria-busy={busy}>{busy ? "Folyamatban…" : label}</button>
       </fieldset>
       <span role="status">{message}</span>
     </form>
@@ -61,12 +61,14 @@ export function Field({
   type = "text",
   value,
   required = true,
+  autoComplete,
 }: {
   name: string;
   label: string;
   type?: string;
   value?: string;
   required?: boolean;
+  autoComplete?: string;
 }) {
   const errors = useContext(FieldErrors)[name];
   const id = useId();
@@ -76,6 +78,7 @@ export function Field({
       <input
         name={name}
         type={type}
+        autoComplete={autoComplete ?? ({name:"username",email:"email",current_password:"current-password",password:"new-password",password_confirmation:"new-password"} as Record<string,string>)[name]}
         defaultValue={value}
         required={required}
         aria-invalid={!!errors}

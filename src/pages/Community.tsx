@@ -24,8 +24,8 @@ export function Leaderboard() {
     "leaderboard?search=" + encodeURIComponent(search) + "&page=" + page,
   );
   return (
-    <main className="site-page">
-      <h1>Ranglista</h1>
+    <main className="site-page ranking-page">
+      <header className="portal-title"><GameIcon name="crown" size={42} /><h1>Ranglista</h1></header>
       <label>
         Játékos keresése
         <input
@@ -37,14 +37,15 @@ export function Leaderboard() {
           }}
         />
       </label>
-      <p role="status">{error}</p>
+      <p role="status">{error || (!data ? "Ranglista betöltése…" : "")}</p>
       {data && (
         <>
-          <ol start={(page - 1) * 20 + 1}>
-            {data.data.map((p) => (
+          <ol className="ranking-list" start={(page - 1) * 20 + 1}>
+            {data.data.map((p, index) => (
               <li key={p.name}>
-                <Link to={"/profil/" + p.name}>{p.display_name}</Link> ·{" "}
-                {p.rating} pont
+                <span aria-label="Találat sorszáma">{(page - 1) * 20 + index + 1}.</span>
+                <Link to={"/profil/" + p.name}>{p.display_name}</Link>
+                <strong>{p.rating} <small>pont</small></strong>
               </li>
             ))}
           </ol>
@@ -64,7 +65,7 @@ export function PublicProfile() {
   const p = profile.data;
   return (
     <main className="site-page">
-      <h1>{p?.display_name || username}</h1>
+      <header className="portal-title"><GameIcon name={avatarIcons[p?.avatar_key || ""] || "swords"} size={48} /><h1>{p?.display_name || username}</h1></header>
       <p role="status">{profile.error || history.error}</p>
       {p && (
         <>
