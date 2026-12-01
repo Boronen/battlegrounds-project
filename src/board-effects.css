@@ -1,0 +1,30 @@
+.fx-strip {
+  background-size:1600% 100%;
+  background-repeat:no-repeat;
+  animation:board-strip .7s steps(16,jump-none) both;
+  pointer-events:none;
+}
+@keyframes board-strip { from {background-position:0 0} to {background-position:100% 0} }
+.arena .arena-prop {
+  position:absolute; left:3%; top:1%; width:clamp(44px,7%,84px); aspect-ratio:1;
+  z-index:6; cursor:pointer; padding:0; border:0; background:transparent; box-shadow:none;
+}
+.prop-art,.arrival-fx,.arrival-fx>.fx-strip,.minion-frame {position:absolute; inset:0; pointer-events:none}
+.prop-art.idle {animation-duration:2.6s; animation-iteration-count:infinite}
+.prop-art.activated {animation-duration:.8s}
+.arena-prop:is(:hover,:focus-visible) .prop-art {
+  filter:drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white);
+}
+.arena-prop:focus-visible {outline:1px solid white; outline-offset:2px}
+.minion-frame {background-size:100% 100%; background-repeat:no-repeat; z-index:1}
+.unit .signature-mark {position:absolute; top:42%; right:2%; z-index:4; line-height:1; color:#ffe0a2; background:#322b25; border:1px solid #bc9960; border-radius:50%; padding:2px; font-size:10px}
+.arrival-fx {inset:-14%; z-index:9; animation:arrival-end .7s forwards}
+@keyframes arrival-end {0%,75%{opacity:1}100%{opacity:0}}
+.signature-flight {position:absolute; z-index:15; pointer-events:none; width:clamp(46px,8%,96px); aspect-ratio:1; translate:-50% -50%}
+.combat-entrance {position:absolute; inset:0; display:grid; place-content:center; justify-items:center; background:#15121870; color:#fff0d4; text-shadow:0 1px 4px #171310; pointer-events:none; z-index:12; animation:combat-fade .72s both}
+.combat-entrance .fx-strip {width:clamp(80px,12vw,150px); aspect-ratio:1}
+@keyframes combat-fade {0%,100%{opacity:0}20%,65%{opacity:1}}
+@media(prefers-reduced-motion:reduce) {
+  .fx-strip,.prop-art.idle,.prop-art.activated {animation:none; background-position:53.333% 0}
+  .combat-entrance,.arrival-fx {animation:none}
+}

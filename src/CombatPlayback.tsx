@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { signatures, sprite } from "./BoardEffects";
 import type { CombatBeat } from "./combat-presentation";
 
 export function CombatPlayback({
@@ -27,6 +28,29 @@ export function CombatPlayback({
     const actor = unit(attack?.actor);
     const defender = unit(attack?.target);
     let animation: Animation | undefined;
+    let flight: HTMLSpanElement | undefined;
+    const signature = signatures[Number(actor?.dataset.characterId)];
+    if (signature && actor && defender) {
+      const field = arena.getBoundingClientRect();
+      const from = (reduced ? defender : actor).getBoundingClientRect();
+      const to = defender.getBoundingClientRect();
+      flight = document.createElement("span");
+      flight.className = "fx-strip signature-flight";
+      flight.setAttribute("aria-hidden", "true");
+      flight.dataset.target = attack?.target;
+      flight.style.backgroundImage = sprite(signature[0]);
+      flight.style.animationDuration = (420 / speed) + "ms";
+      flight.style.left = (from.left + from.width / 2 - field.left - arena.clientLeft) + "px";
+      flight.style.top = (from.top + from.height / 2 - field.top - arena.clientTop) + "px";
+      arena.append(flight);
+      if (!reduced) {
+        const dx = to.left - from.left + (to.width - from.width) / 2;
+        const dy = to.top - from.top + (to.height - from.height) / 2;
+        flight.animate([{transform:"none"}, {transform:`translate(${dx}px,${dy}px)`}], {
+          duration:275 / speed, fill:"forwards", easing:"ease-in",
+        });
+      }
+    }
     if (!reduced && actor && defender) {
       const start = actor.getBoundingClientRect();
       const end = defender.getBoundingClientRect();
@@ -70,6 +94,7 @@ export function CombatPlayback({
     );
     return () => {
       clearTimeout(timer);
+      flight?.remove();
       animation?.cancel();
       actor?.classList.remove("combat-striker");
       images.forEach((image) => image.remove());

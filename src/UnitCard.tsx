@@ -1,3 +1,4 @@
+import { Arrival, MinionFrame, signatures } from "./BoardEffects";
 import { CardPreview } from "./CardPreview";
 import type { CombatEvent, Player, Unit } from "../shared/types";
 import { unitDefinition } from "../shared/catalog";
@@ -12,6 +13,7 @@ import { KeywordBadges } from "./KeywordBadges";
 import seriesAudio from "./series-audio.json";
 
 interface CardProps {
+  arrival?: { key:string; card:ReturnType<typeof unitDefinition> };
   unit: Unit;
   area: string;
   you: Player;
@@ -25,6 +27,7 @@ interface CardProps {
   onClick: () => void;
 }
 export function UnitCard({
+  arrival,
   unit: u,
   area,
   you,
@@ -53,6 +56,7 @@ export function UnitCard({
     <div
       key={u.uid}
       data-unit-id={u.uid}
+      data-character-id={u.characterId}
       data-shop-match={shopMatch || undefined}
       className={`unit-wrap ${area} ${selected ? "selected" : ""} ${active ? "attacking" : ""} ${u.health <= 0 ? "dying" : ""} ${temporary ? "combat-buffed" : ""} ${permanent ? "permanent-buffed" : ""}`}
     >
@@ -88,6 +92,8 @@ export function UnitCard({
           {"★".repeat(c.tier)}
         </span>
         <TribeSurface tribe={tribeFor(c)} />
+        <MinionFrame card={c} />
+        {signatures[c.id] && <span className="signature-mark" title={signatures[c.id][1]}>✦</span>}
         <TimingIcon trigger={c.ability.trigger} />
         <KeywordBadges keywords={u.keywords} compact />
         <span className="unit-name">
@@ -122,12 +128,14 @@ export function UnitCard({
           </span>
         )}
       </button>
+      {arrival && <Arrival key={arrival.key} card={arrival.card}/>}
       <CardPreview>
         <TribeSurface tribe={tribeFor(c)} />
         <strong>
           {c.name}
           {u.golden ? " • Arany" : ""}
         </strong>
+        {signatures[c.id] && <p>✦ Egyedi támadás · {signatures[c.id][1]}</p>}
         <KeywordBadges keywords={u.keywords} />
         {minionAbility(u) && (
           <p>

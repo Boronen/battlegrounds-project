@@ -1,6 +1,7 @@
 import { CombatPlayback } from "./CombatPlayback";
 import "./combat-preview.css";
 import { useGameConnection } from "./useGameConnection";
+import { ArenaProp, CombatEntrance, MinionFrame } from "./BoardEffects";
 import { UnitCard } from "./UnitCard";
 import { Link, useNavigate } from "react-router";
 
@@ -178,14 +179,19 @@ export function GameScreen({ matchId }: { matchId?: number }) {
     )
       setSelected(null);
   }, [state, selected]);
+  const [arrival,setArrival] = useState<{uid:string; key:string; card:ReturnType<typeof unitDefinition>} | null>(null);
+  useEffect(() => {
+    if (!arrival) return;
+    const timer = setTimeout(() => setArrival(null), 800);
+    return () => clearTimeout(timer);
+  }, [arrival]);
   const send = async (action: Action) => {
     if (!connected || !current.current || busy) return false;
     setError("");
     setBusy(true);
-    const playedTags =
+    const playedUnit =
       action.type === "play"
         ? current.current.you.hand.find((u) => u.uid === action.uid)
-            ?.characterId
         : undefined;
     const cmd: Command = {
       commandId: crypto.randomUUID(),
@@ -209,8 +215,12 @@ export function GameScreen({ matchId }: { matchId?: number }) {
       else if (action.type === "buy") gameAudio.play("buy");
       else if (action.type === "play") {
         gameAudio.play("play");
-        if (playedTags !== undefined)
-          gameAudio.playSeries(character(playedTags).tags);
+        if (playedUnit) {
+          const card = unitDefinition(playedUnit);
+          const merged = [-4,-5,-6].includes(card.id) && action.targetUid;
+          setArrival({uid:merged || playedUnit.uid, key:cmd.commandId, card});
+          gameAudio.playSeries(card.tags);
+        }
       } else if (
         action.type === "chooseHero" ||
         action.type === "rerollHeroes" ||
@@ -475,6 +485,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
       <UnitCard
         key={unit.uid}
         unit={unit}
+        arrival={state?.phase === "recruit" && area === "board" && arrival?.uid === unit.uid ? arrival : undefined}
         area={area}
         you={you!}
         selected={selected === unit.uid}
@@ -635,6 +646,8 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                 className={`arena ${state?.phase === "combat" ? "in-combat" : ""} ${state && state.phase !== "hero" ? "has-match" : ""}`}
                 aria-label={`Játékaréna – ${arena.name}`}
               >
+                {state && (state.phase === "recruit" || state.phase === "combat") && <ArenaProp key={arena.id} id={arena.id}/>}
+                {state?.phase === "combat" && <CombatEntrance key={state.matchId + state.round}/>}
                 {state?.phase === "hero" && (
                   <div className="hero-selection">
                     <h1>Válassz hőst!</h1>
