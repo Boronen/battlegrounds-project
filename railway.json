@@ -1,1 +1,1 @@
-{"build":{"builder":"DOCKERFILE","dockerfilePath":"Dockerfile"},"deploy":{"healthcheckPath":"/api/health","healthcheckTimeout":120,"restartPolicyType":"ON_FAILURE","numReplicas":1}}
+{"build":{"builder":"DOCKERFILE","dockerfilePath":"Dockerfile"},"deploy":{"healthcheckPath":"/up","healthcheckTimeout":120,"restartPolicyType":"ON_FAILURE","numReplicas":1}}

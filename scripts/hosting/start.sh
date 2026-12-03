@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 : "${APP_KEY:?APP_KEY required}" "${GAME_SERVER_SECRET:?GAME_SERVER_SECRET required}" "${DB_URL:?DB_URL required}"
+# The PHP Apache module runs with the prefork MPM.
+a2dismod -f mpm_event mpm_worker >/dev/null
+a2enmod mpm_prefork >/dev/null
+apache2ctl configtest
 php backend/artisan migrate --force --seed
 apache2-foreground &
 api=$!

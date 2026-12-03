@@ -22,7 +22,7 @@ export async function createApp(production=false){
  });
  app.use(createProxyMiddleware({
    target: process.env.LARAVEL_URL || 'http://127.0.0.1:8000',
-   pathFilter: path => path.startsWith('/sanctum/') || (path.startsWith('/api/') && !['/api/health','/api/replays/verify'].includes(path)),
+   pathFilter: path => path === '/up' || path.startsWith('/sanctum/') || (path.startsWith('/api/') && !['/api/health','/api/replays/verify'].includes(path)),
    changeOrigin: false
  }));
  app.use(express.json({limit:'2mb'}));app.get('/api/health',(_,res)=>res.json({ok:true}));
