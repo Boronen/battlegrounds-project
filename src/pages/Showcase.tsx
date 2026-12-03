@@ -26,24 +26,27 @@ export function DeckHome() {
             Játék indítása <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <img
-          className="tin-art"
-          src="/art/asztali-arena.webp"
-          alt="Nyitott tolltartóból épült pixelaréna, apró figurákkal és Vera, illetve Gergő kártyájával."
-          width="1200"
-          height="800"
-          fetchPriority="high"
-        />
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/art/asztali-arena-mobile.webp" />
+          <img
+            className="tin-art"
+            src="/art/asztali-arena.webp"
+            alt="Nyitott tolltartóból épült pixelaréna, apró figurákkal és Vera, illetve Gergő kártyájával."
+            width="1200"
+            height="800"
+            fetchPriority="high"
+          />
+        </picture>
       </section>
       <div className="game-facts" aria-label="A játék számokban">
         <span>
           <b>8</b> játékos egy asztalnál
         </span>
         <Link to="/hosok">
-          <b>{HEROES.length}</b> választható hős ↗
+          <b>{HEROES.length}</b> választható hős&nbsp;↗
         </Link>
         <Link to="/arena">
-          <b>{ARENAS.length}</b> különböző aréna ↗
+          <b>{ARENAS.length}</b> különböző aréna&nbsp;↗
         </Link>
       </div>
       <section className="cast-section">
@@ -63,23 +66,29 @@ export function DeckHome() {
                 onClick={() => setFilm(hero.id)}
                 aria-label={hero.name + " kisfilmje"}
               >
-                <img loading="lazy" src={pickMedia(hero.id).card} alt="" />
+                <img loading="lazy" src={pickMedia(hero.id).card} width="540" height="960" alt="" />
                 <span aria-hidden="true">▶</span>
               </button>
               <div>
                 <h3>{hero.name}</h3>
                 <span>{POWER_DEFS[hero.id]?.name}</span>
+                <span className="cast-watch" aria-hidden="true">▶ Kisfilm</span>
               </div>
             </article>
           ))}
         </div>
       </section>
       <section className="school-story">
-        <img
-          src="/art/iskolaudvar.webp"
-          alt="Napsütötte iskolaudvar röplabdapályával, pixelrajzon."
-          loading="lazy"
-        />
+        <picture>
+          <source media="(max-width: 640px)" srcSet="/art/iskolaudvar-mobile.webp" />
+          <img
+            src="/art/iskolaudvar.webp"
+            alt="Napsütötte iskolaudvar röplabdapályával, pixelrajzon."
+            loading="lazy"
+            width="1440"
+            height="600"
+          />
+        </picture>
         <div>
           <h2>
             Hívd ki
@@ -90,7 +99,7 @@ export function DeckHome() {
             együtt a meccset.
           </p>
           <Link className="club-cta" to="/lobbi">
-            Online játék ↗
+            Online játék <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </section>
