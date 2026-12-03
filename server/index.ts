@@ -14,7 +14,10 @@ import { CHARACTERS } from '../shared/catalog';
 
 export async function createApp(production=false){
  const app=express();const http=createServer(app);const io=new Server(http,{maxHttpBufferSize:100000,serveClient:false});const sessions=new Map<string,Session>();
- const closeGames=attachPersistentGames(io);
+ // Portals sharing a database must send ranked and private games to one match server.
+ const matchServerOrigin = process.env.MATCH_SERVER_ORIGIN;
+ const closeGames = matchServerOrigin ? undefined : attachPersistentGames(io);
+ app.get('/api/match-server', (_, res) => res.json({origin: matchServerOrigin || null}));
  // Older character versions stored these portrait URLs in match snapshots.
  app.get(/^\/portraits\/(\d+)\.svg$/, (req,res) => {
    const card = CHARACTERS.find(character => character.id === Number(req.params[0]));
@@ -68,7 +71,7 @@ export async function createApp(production=false){
  const ticker=setInterval(()=>{for(const [token,s] of sessions){if(Date.now()-s.touched>3600000){sessions.delete(token);continue;}if(s.deadline!==null&&Date.now()>=s.deadline){s.advance();emit(s);}}},200);
  let vite:Awaited<ReturnType<typeof createVite>>|undefined;
  if(production)app.use(express.static(resolve('dist')));else{vite=await createVite({server:{middlewareMode:true},appType:'spa'});app.use(vite.middlewares);}
- return {http,io,sessions,close:async()=>{clearInterval(ticker);closeGames();await vite?.close();await new Promise<void>(r=>io.close(()=>r()));}};
+ return {http,io,sessions,close:async()=>{clearInterval(ticker);closeGames?.();await vite?.close();await new Promise<void>(r=>io.close(()=>r()));}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  if(existsSync('.env')) process.loadEnvFile('.env');

@@ -44,16 +44,18 @@ async function call(
   return res.status() === 204 ? null : res.json();
 }
 async function complete(gameId: number, participants: APIRequestContext[]) {
+  const { origin } = await call(participants[0], "match-server");
   await pause(2400);
   const seats = await Promise.all(
     participants.map(async (client) => {
       const ticket = await call(client, "game-tickets", "POST", {
         game_id: gameId,
       });
-      const socket = io(base + "/matches", {
+      const socket = io(new URL("/matches", origin || base).href, {
         auth: ticket,
         autoConnect: false,
         reconnection: false,
+        ...(origin && { transports: ["websocket"] }),
       });
       sockets.push(socket);
       let state: Snapshot;

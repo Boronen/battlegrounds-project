@@ -2,8 +2,10 @@ import {
   createHashRouter,
   RouterProvider,
   Link,
+  useLoaderData,
   useParams,
 } from "react-router";
+import { api } from "./api";
 import { Layout, RequireAccount } from "./pages/Layout";
 import { AuthPage, OwnProfile } from "./pages/Account";
 import { Leaderboard, PublicProfile, MatchSummary } from "./pages/Community";
@@ -24,9 +26,14 @@ import { Friends } from "./pages/Friends";
 import "./pages/club.css";
 import "./pages/social.css";
 
+function loadMatchServer() {
+  return api<{ origin: string | null }>("match-server");
+}
+
 function LiveGame() {
   const { id } = useParams();
-  return <GameScreen key={id} matchId={Number(id)} />;
+  const { origin } = useLoaderData<typeof loadMatchServer>();
+  return <GameScreen key={id} matchId={Number(id)} matchServerOrigin={origin} />;
 }
 const router = createHashRouter([
   {
@@ -50,7 +57,7 @@ const router = createHashRouter([
           { path: "hosmuhely", element: <HeroStudio /> },
           { path: "baratok", element: <Friends /> },
           { path: "lobbi", element: <LobbyPage /> },
-          { path: "jatek/:id", element: <LiveGame /> },
+          { path: "jatek/:id", loader: loadMatchServer, element: <LiveGame /> },
         ],
       },
       {

@@ -65,11 +65,11 @@ const phaseNames = {
   combat: "Harc",
   finished: "Eredmény",
 };
-export function GameScreen({ matchId }: { matchId?: number }) {
+export function GameScreen({ matchId, matchServerOrigin }: { matchId?: number; matchServerOrigin?: string | null }) {
   const {user, showFriends} = useSession();
   const navigate = useNavigate();
   const { socket, state, setState, connected, error, setError, busy, setBusy } =
-    useGameConnection(matchId);
+    useGameConnection(matchId, matchServerOrigin);
   const onlineRoom =
     matchId && state
       ? {

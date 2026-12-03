@@ -5,7 +5,7 @@ import { api, ApiError } from "./api";
 import { useCatalog } from "../shared/catalog";
 import type { Snapshot } from "../shared/types";
 
-export function useGameConnection(matchId?: number) {
+export function useGameConnection(matchId?: number, matchServerOrigin?: string | null) {
   const navigate = useNavigate();
   const [state, setState] = useState<Snapshot | null>(null);
   const [connected, setConnected] = useState(false);
@@ -14,9 +14,10 @@ export function useGameConnection(matchId?: number) {
   const socket = useMemo(
     () =>
       matchId
-        ? io("/matches", {
+        ? io(matchServerOrigin ? new URL("/matches", matchServerOrigin).href : "/matches", {
             autoConnect: false,
             forceNew: true,
+            ...(matchServerOrigin && { transports: ["websocket"] }),
             auth: async (callback) => {
               try {
                 callback(
@@ -46,7 +47,7 @@ export function useGameConnection(matchId?: number) {
             autoConnect: false,
             auth: { token: sessionStorage.getItem("battleToken") },
           }),
-    [matchId, navigate],
+    [matchId, matchServerOrigin, navigate],
   );
   useEffect(() => {
     const onState = (s: Snapshot) => {

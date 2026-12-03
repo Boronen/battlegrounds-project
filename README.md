@@ -33,6 +33,8 @@ Nyisd meg a [kezdőlapot](http://127.0.0.1:5173). Ugyanezen a címen működik a
 
 ## Hősök és játékosfiókok
 
+Ha két telepítés közös adatbázist használ, az egyik fusson meccsszerverként. A második szolgáltatás `MATCH_SERVER_ORIGIN` változója az első teljes nyilvános címét kapja. Így a rangsorolt és privát mérkőzésekhez mindkét oldalról ugyanaz a szerver fogadja a játékosokat. A botok elleni gyakorlás mindkét oldalon helyben fut.
+
 A kezdőlapról elérhető az arénabemutató és a 35 hős albuma. Gergő, Dávid és Vera saját kártyával és öt másodperces Blender-videóval jelenik meg. A többi hős az iránytűs kártyát kapja a saját render elkészültéig.
 
 Meglévő Laravel-adatbázis frissítéséhez az eredeti alkalmazáskulccsal és adatbázis-kapcsolattal futtasd a `php artisan migrate --seed --force` parancsot a backend könyvtárban. A hősfiókokat a seeder hozza létre. Az admin a `/#/admin/hosfiokok` oldalon adhat ki személyes, egyszer használatos meghívót. A hős tulajdonosa a `/#/hos-aktivalas` oldalon állítja be a saját e-mail-címét és jelszavát, onnan a privát hősműhelybe kerül.
