@@ -37,7 +37,7 @@ async function shot(label:string){await page.screenshot({path:output+'/'+label+'
 try{
  await page.addInitScript(()=>localStorage.setItem('battleSound','off'));
  await page.route('https://www.youtube.com/**',route=>route.abort());
- await page.goto('http://127.0.0.1:'+port);
+ await page.goto('http://127.0.0.1:'+port+'/#/gyakorlas');
  await page.locator('.start-button:enabled').waitFor();
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});

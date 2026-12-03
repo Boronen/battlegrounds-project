@@ -12,6 +12,7 @@ class AccountDeletion
         User::where('deletion_due_at', '<=', now())->select('id')->chunkById(100, function ($users) {
             foreach ($users as $candidate) {
                 DB::transaction(function () use ($candidate) {
+                    DB::table('matchmaking_lock')->lockForUpdate()->first();
                     $user = User::whereKey($candidate->id)->where('deletion_due_at', '<=', now())->lockForUpdate()->first();
                     if (! $user) {
                         return;

@@ -6,7 +6,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.BR
 const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
 const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
 try{
- await page.goto('http://127.0.0.1:5173');await page.getByText('Szerver online',{exact:true}).waitFor();
+ await page.goto('http://127.0.0.1:5173/#/gyakorlas');await page.getByText('Szerver online',{exact:true}).waitFor();
  await page.screenshot({path:'test-results/welcome.png',fullPage:true});
  await page.getByText('Gyakorlómérkőzés beállításai',{exact:true}).click();
  await page.getByLabel('Kezdőérték',{exact:false}).fill('1');

@@ -17,7 +17,11 @@ export function pickMedia(id: string) {
   };
 }
 
-export function HeroPick({ id, close, inMatch = false }: {
+export function HeroPick({
+  id,
+  close,
+  inMatch = false,
+}: {
   id: string;
   close: () => void;
   inMatch?: boolean;
@@ -25,24 +29,61 @@ export function HeroPick({ id, close, inMatch = false }: {
   const media = pickMedia(id);
   const name = hero(id)?.name || "Hős";
   const dialog = useRef<HTMLDialogElement>(null);
-  const [still, setStill] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [still, setStill] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const [failed, setFailed] = useState(false);
+  const onClose = useRef(close);
+  onClose.current = close;
+  useEffect(() => {
+    if (!inMatch || (!still && !failed)) return;
+    const timer = setTimeout(() => onClose.current(), 1100);
+    return () => clearTimeout(timer);
+  }, [inMatch, still, failed]);
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
     return () => node.close();
   }, []);
-  return <dialog ref={dialog} className="pick-theater" aria-label={name + " hősválasztása"}
-    onCancel={event => { event.preventDefault(); close(); }}>
-    {still || failed
-      ? <img src={media.card} alt={name + " hőskártyája"} />
-      : <video src={media.video} poster={media.card} autoPlay muted playsInline controls={!inMatch}
-          onError={() => setFailed(true)} onEnded={() => inMatch ? close() : setStill(true)} />}
-    <div className="pick-controls">
-      <strong>{name}{media.placeholder && " · Helyőrző"}</strong>
-      {still && !failed && <button onClick={() => setStill(false)}>Lejátszás</button>}
-      <button autoFocus onClick={close}>{inMatch ? "Tovább a játékhoz" : "Bezárás"}</button>
-    </div>
-    {failed && <small role="status">A videó helyett a zárókártya látható.</small>}
-  </dialog>;
+  return (
+    <dialog
+      ref={dialog}
+      className="pick-theater"
+      aria-label={name + " hősválasztása"}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      {still || failed ? (
+        <img src={media.card} alt={name + " hőskártyája"} />
+      ) : (
+        <video
+          src={media.video}
+          poster={media.card}
+          autoPlay
+          muted
+          playsInline
+          controls={!inMatch}
+          onError={() => setFailed(true)}
+          onEnded={() => (inMatch ? close() : setStill(true))}
+        />
+      )}
+      <div className="pick-controls">
+        <strong>
+          {name}
+          {media.placeholder && " · Helyőrző"}
+        </strong>
+        {still && !failed && (
+          <button onClick={() => setStill(false)}>Lejátszás</button>
+        )}
+        <button autoFocus onClick={close}>
+          {inMatch ? "Tovább a játékhoz" : "Bezárás"}
+        </button>
+      </div>
+      {failed && (
+        <small role="status">A videó helyett a zárókártya látható.</small>
+      )}
+    </dialog>
+  );
 }

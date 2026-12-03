@@ -16,7 +16,7 @@ await mkdir('test-results/media',{recursive:true});
 // Deterministic YouTube contract stub; local files below are really fetched and decoded.
 await page.route('https://www.youtube.com/iframe_api',route=>route.fulfill({contentType:'application/javascript',body:`window.musicCalls=[];window.YT={Player:class {constructor(el,o){this.o=o;el.innerHTML='<iframe title="YouTube test" src="about:blank"></iframe>';window.musicCalls.push(['create',o.videoId||o.playerVars.list]);setTimeout(()=>o.events.onReady({target:this}),0)}setVolume(n){window.musicCalls.push(['volume',n])}playVideo(){window.musicCalls.push(['play'])}pauseVideo(){window.musicCalls.push(['pause'])}destroy(){window.musicCalls.push(['destroy'])}}};window.onYouTubeIframeAPIReady();`}));
 try{
- await page.goto(`http://127.0.0.1:${port}`);await page.locator('.start-button:enabled').waitFor();await page.locator('.start-button').click();await page.locator('.hero-offer').first().waitFor();
+ await page.goto(`http://127.0.0.1:${port}/#/gyakorlas`);await page.locator('.start-button:enabled').waitFor();await page.locator('.start-button').click();await page.locator('.hero-offer').first().waitFor();
  const session=[...server.sessions.values()][0],m=session.match;let p=m.players[0],enemy=m.players[1];
  p.heroOffers=['original-2','original-12','original-1'];await page.reload();await page.locator('.hero-offer').first().waitFor();assert.equal(await page.locator('.hero-offer .hero-media-badges').count(),3);
  await page.locator('.hero-offer').first().click();await page.locator('.youtube-host iframe').waitFor({state:'attached'});

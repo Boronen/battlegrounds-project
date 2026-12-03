@@ -31,6 +31,14 @@ Három külön terminálban indítsd a Laravel API-t, a megszakadt meccseket lez
 
 Nyisd meg a [kezdőlapot](http://127.0.0.1:5173). Ugyanezen a címen működik a kliens, az API-proxy és a socketkapcsolat. A Windowsos Start-Demo.ps1 a Node folyamatot indítja, és a botok elleni gyakorlás önállóan is használható.
 
+## Hősök és játékosfiókok
+
+A kezdőlapról elérhető az arénabemutató és a 35 hős albuma. Gergő, Dávid és Vera saját kártyával és öt másodperces Blender-videóval jelenik meg. A többi hős az iránytűs kártyát kapja a saját render elkészültéig.
+
+Meglévő Laravel-adatbázis frissítéséhez az eredeti alkalmazáskulccsal és adatbázis-kapcsolattal futtasd a `php artisan migrate --seed --force` parancsot a backend könyvtárban. A hősfiókokat a seeder hozza létre. Az admin a `/#/admin/hosfiokok` oldalon adhat ki személyes, egyszer használatos meghívót. A hős tulajdonosa a `/#/hos-aktivalas` oldalon állítja be a saját e-mail-címét és jelszavát, onnan a privát hősműhelybe kerül.
+
+A profilon JPG-, PNG-, WebP- és GIF-fájl tölthető fel. Az elfogadott barátmeghívó után a két játékos a `/#/baratok` alatt írhat egymásnak. A fióktörlést a játékos a profilján kérheti és 72 órán át visszavonhatja. A határidő után a Laravel percenként futó ütemezője véglegesíti a törlést.
+
 ## A kód felépítése
 
 - A src/App.tsx útvonalfája a regisztrációt, belépést, profilokat, ranglistát, lobbit, játékot és az admin gyermekoldalait kapcsolja össze. A src/pages könyvtár tartalmazza az oldalakat, a src/api.ts a közös HTTP-klienst.

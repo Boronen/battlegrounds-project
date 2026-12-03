@@ -3,7 +3,11 @@ export type Sound='swing'|'hit'|'shield'|'buff'|'buy'|'play'|'select';
 const files:Record<Sound,string>={swing:'jump',hit:'land',shield:'break',buff:'coin',buy:'coin',play:'fall',select:'walking'};
 /** Only downloaded, decoded recordings. Context is unlocked in the input event. */
 class GameAudio{
- private enabled=localStorage.getItem('battleSound')!=='off';
+ private enabled = true;
+ constructor() {
+  try { this.enabled = localStorage.getItem('battleSound') !== 'off'; }
+  catch { /* Play with the default setting if the browser blocks storage. */ }
+ }
  private context:AudioContext|null=null;
  private bus:GainNode|null=null;
  private buffers=new Map<string,Promise<AudioBuffer>>();
@@ -24,7 +28,16 @@ class GameAudio{
  onSnippet(listener:(playing:boolean)=>void){this.listeners.add(listener);return()=>{this.listeners.delete(listener);};}
  private stopSnippet(){this.snippetGeneration++;if(this.snippet){try{this.snippet.stop();}catch{}this.active.delete(this.snippet);this.snippet=null;}this.listeners.forEach(fn=>fn(false));}
  stop(){this.generation++;for(const source of this.active){try{source.stop();}catch{}}this.active.clear();this.stopSnippet();}
- setEnabled(enabled:boolean){this.enabled=enabled;localStorage.setItem('battleSound',enabled?'on':'off');if(!enabled)this.stop();else{this.warned=false;void this.unlock().then(()=>this.play('select'));}}
+ setEnabled(enabled: boolean) {
+  this.enabled = enabled;
+  try { localStorage.setItem('battleSound', enabled ? 'on' : 'off'); }
+  catch { /* The preference still applies for this session. */ }
+  if (!enabled) this.stop();
+  else {
+   this.warned = false;
+   void this.unlock().then(() => this.play('select'));
+  }
+ }
  private async sample(url:string,key:string,volume:number,maxSeconds?:number,isSnippet=false){
   if(!this.enabled||!this.context||!this.bus)return;const now=performance.now();if(now-(this.last.get(key)??-1000)<90)return;this.last.set(key,now);
   const generation=this.generation,snippetGeneration=this.snippetGeneration;

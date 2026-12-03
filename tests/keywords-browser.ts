@@ -21,7 +21,7 @@ await mkdir('test-results',{recursive:true});
 try {
  const page=await browser.newPage({viewport:{width:1440,height:1100},reducedMotion:'reduce'});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`http://127.0.0.1:${port}`);
+ await page.goto(`http://127.0.0.1:${port}/#/gyakorlas`);
  await page.locator('.start-button:enabled').waitFor();
  await page.getByText('Gyakorlómérkőzés beállításai',{exact:true}).click();
  await page.getByLabel('Kezdőérték',{exact:false}).fill(String(seed));

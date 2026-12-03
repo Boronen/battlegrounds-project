@@ -5,7 +5,7 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const errors:string[]=[];
  page.on('pageerror',error=>errors.push(error.message));
- await page.goto(process.env.TEST_BASE_URL||'http://127.0.0.1:5173');
+ await page.goto((process.env.TEST_BASE_URL||'http://127.0.0.1:5173')+'/#/gyakorlas');
  await page.getByText('Szerver online',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Mérkőzés indítása'}).click();
  await page.locator('.hero-offer').first().waitFor();

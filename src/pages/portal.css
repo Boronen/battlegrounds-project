@@ -50,13 +50,11 @@ body:has(.site-nav) {
 .site-page :focus-visible, .site-nav :focus-visible, .portal-lobby :focus-visible { outline: 3px solid #007455; outline-offset: 3px; }
 .site-page.auth-page { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); padding: 0; overflow: hidden; }
 .auth-art {
-  background: #e0e5df; display: grid; place-items: center; overflow: hidden; position: relative; min-height: 100%;
-  background-image: repeating-linear-gradient(45deg, transparent 0 20px,#66836d0d 20px 21px);
+  background: #efbd72; overflow: hidden; position: relative; min-height: 100%;
 }
 .auth-art img {
-  width: 75%; aspect-ratio: 3/4; object-fit: cover; object-position: center; border: 8px solid #faf9f2;
-  outline: 1px solid #8e7858; border-radius: 12px; transform: rotate(-6deg);
-  box-shadow: 0 15px 26px #233c332b;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 42% center; image-rendering: pixelated;
 }
 .auth-fields { padding: clamp(24px, 5vw, 64px); }
 .auth-fields h1 { margin: 0 0 28px; }
@@ -96,8 +94,8 @@ body:has(.site-nav) {
   .site-nav { padding: 8px 16px; gap: 2px 12px; }
   .site-nav .portal-brand { font-size: 23px; }
   .site-page.auth-page { grid-template-columns: 1fr; }
-  .auth-art { min-height: 0; height: 90px; place-items: start end; }
-  .auth-art img { width: 126px; margin: -20px 24px 0 0; }
+  .auth-art { min-height: 0; height: 110px; }
+  .auth-art img { object-position: center 63%; }
   .portal-lobby .entry-content { grid-template-columns: 1fr; }
   .arena-display { grid-column: 1; grid-row: 3; }
   .portal-lobby .entry-modes { grid-row: 2; }
@@ -134,7 +132,6 @@ body:has(.site-nav) .app-shell.is-lobby .entry-lobby { height: auto; min-height:
 .site-page h2,.atlas-panel h2 { font-family: "Nunito Sans",sans-serif; letter-spacing: -.035em; }
 .site-page button { border-radius: 9px; }
 .site-page section { border-color: var(--line); }
-.auth-art img { outline-color: #b8bcb2; }
 .atlas-option { background: #f5f6f3; border-color: #cbd2cb; }
 .atlas-option[aria-pressed=true] { border-color: #215641; box-shadow: inset 0 0 0 1px #215641; }
 .atlas-panel header button { color: #23332b; }

@@ -12,7 +12,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.BR
 try {
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`http://127.0.0.1:${port}`);
+ await page.goto(`http://127.0.0.1:${port}/#/gyakorlas`);
  await page.getByText('Szerver online',{exact:true}).waitFor();
  const toggle=page.getByRole('button',{name:'Kártyakatalógus',exact:true});
  await toggle.click();

@@ -18,7 +18,7 @@ const path='test-results/arena-redesign';
 const sheet:{label:string;image:string}[]=[];
 const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 try{
- await page.goto(`http://127.0.0.1:${port}`);await page.locator('.start-button:enabled').waitFor();
+ await page.goto(`http://127.0.0.1:${port}/#/gyakorlas`);await page.locator('.start-button:enabled').waitFor();
  await page.screenshot({path:`${path}/lobby-desktop.png`,fullPage:true});
  await page.setViewportSize({width:390,height:844});await overflow();await page.screenshot({path:`${path}/lobby-mobile.png`,fullPage:true});
  await page.getByRole('button',{name:'Mérkőzés indítása'}).click();await page.locator('.hero-offer').first().waitFor();await overflow();
