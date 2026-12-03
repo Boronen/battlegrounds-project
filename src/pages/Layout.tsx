@@ -15,6 +15,8 @@ export function Layout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
   useEffect(() => {
     api<Account>("me")
       .then(setUser)
@@ -29,18 +31,25 @@ export function Layout() {
     location.pathname === "/gyakorlas";
   return (
     <Session.Provider value={{ user, setUser, loading }}>
+      <div className={game ? undefined : "portal"}>
       {!game && (
         <nav className="site-nav" aria-label="Fő navigáció">
-          <NavLink to="/" end className="portal-brand">
+          <NavLink to="/" end className="portal-brand brand-link">
             <GameIcon name="flag" size={28} />
             Csatatér
           </NavLink>
+          <button type="button" className="mobile-menu" aria-expanded={menuOpen} aria-controls="portal-links" onClick={() => setMenuOpen(!menuOpen)}>Menü</button>
+          <div className={"nav-links" + (menuOpen ? " open" : "")} id="portal-links">
+          <NavLink to="/hosok">Hősalbum</NavLink>
+          <NavLink to="/arena">Aréna</NavLink>
           <NavLink to="/gyakorlas">Gyakorlás</NavLink>
           <NavLink to="/lobbi">Online játék</NavLink>
           <NavLink to="/ranglista">Ranglista</NavLink>
           {user ? (
             <>
               <NavLink to="/profil">Saját profil</NavLink>
+              <NavLink to="/baratok">Barátok</NavLink>
+              {user.hero_id && <NavLink to="/hosmuhely">Hősműhely</NavLink>}
               {user.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
               <button
                 onClick={() =>
@@ -58,6 +67,7 @@ export function Layout() {
               <NavLink className="join-link" to="/regisztracio">Regisztráció</NavLink>
             </>
           )}
+          </div>
         </nav>
       )}
       {error && !game && (
@@ -66,6 +76,12 @@ export function Layout() {
         </p>
       )}
       <Outlet />
+      {!game && <footer className="portal-footer">
+        <p>Kovács Kevin és Csillag Gergő Zsolt játéka</p>
+        <a href="mailto:boronengames.support@gmail.com">boronengames.support@gmail.com</a>
+        <a href="https://github.com/Boronen/battlegrounds-project">GitHub</a>
+      </footer>}
+      </div>
     </Session.Provider>
   );
 }

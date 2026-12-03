@@ -38,6 +38,10 @@ class AccountController extends Controller
         if (! Auth::guard('web')->attempt($credentials + ['suspended' => false])) {
             throw ValidationException::withMessages(['email' => 'A belépési adatok hibásak vagy a fiók fel van függesztve.']);
         }
+        if ($request->user()->deletion_due_at?->isPast()) {
+            $this->logout($request);
+            throw ValidationException::withMessages(['email' => 'A fiók törlési határideje lejárt.']);
+        }
         $request->session()->regenerate();
 
         return $this->me($request);
@@ -56,7 +60,31 @@ class AccountController extends Controller
     {
         $user = $request->user();
 
-        return $user->only('id', 'name', 'role', 'email') + ['profile' => Profile::findOrFail($user->id)];
+        $profile = Profile::findOrFail($user->id)->toArray();
+        $profile['images'] = DB::table('player_images')->where('user_id', $user->id)
+            ->whereIn('kind', ['avatar', 'banner'])->pluck('version', 'kind');
+
+        return $user->only('id', 'name', 'role', 'email', 'deletion_due_at') + [
+            'profile' => $profile, 'hero_id' => DB::table('hero_studios')->where('user_id', $user->id)->value('hero_id'),
+        ];
+    }
+
+    public function requestDeletion(Request $request)
+    {
+        $request->validate(['current_password' => 'required|current_password']);
+        User::whereKey($request->user()->id)->whereNull('deletion_due_at')->update(['deletion_due_at' => now()->addHours(72)]);
+        $request->user()->refresh();
+
+        return $this->me($request);
+    }
+
+    public function cancelDeletion(Request $request)
+    {
+        $updated = User::whereKey($request->user()->id)->where('deletion_due_at', '>', now())->update(['deletion_due_at' => null]);
+        abort_unless($updated, 409, 'Nincs visszavonható törlési kérelem.');
+        $request->user()->refresh();
+
+        return $this->me($request);
     }
 
     public function profile(Request $request)

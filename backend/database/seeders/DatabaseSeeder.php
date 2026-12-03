@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(HeroAccountSeeder::class);
         DB::transaction(function () {
             $definitions = json_decode(file_get_contents(database_path('seeders/catalog.json')), true, flags: JSON_THROW_ON_ERROR);
             foreach ($definitions as $card) {

@@ -1,14 +1,10 @@
-import { GameIcon, type IconName } from "../GameIcon";
+import { ProfileHeader } from "./ProfileMedia";
+import { GameIcon } from "../GameIcon";
+import { useSession } from "./Layout";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { useResource, type Page, type Player } from "../api";
-import { Pager } from "./forms";
-
-const avatarIcons: Record<string, IconName> = {
-  default_01: "swords",
-  default_02: "shield",
-  default_03: "crown",
-};
+import { api, useResource, type Page, type Player } from "../api";
+import { Form, Pager } from "./forms";
 
 interface Result {
   id: number;
@@ -57,6 +53,7 @@ export function Leaderboard() {
   );
 }
 export function PublicProfile() {
+  const { user } = useSession();
   const { username } = useParams(),
     [page, setPage] = useState(1);
   const path = "profiles/" + encodeURIComponent(username!);
@@ -65,15 +62,15 @@ export function PublicProfile() {
   const p = profile.data;
   return (
     <main className="site-page">
-      <header className="portal-title"><GameIcon name={avatarIcons[p?.avatar_key || ""] || "swords"} size={48} /><h1>{p?.display_name || username}</h1></header>
+      {!p && <h1>{username}</h1>}
       <p role="status">{profile.error || history.error}</p>
       {p && (
         <>
-          <p>
-            <GameIcon name={avatarIcons[p.avatar_key] || "swords"} size={36} />{" "}
-            {p.rating} rangpont
-          </p>
+          <ProfileHeader player={p} />
           <p>{p.bio}</p>
+          {user && user.name !== p.name && <Form label="Barátmeghívó küldése" submit={async () => {
+            await api("friends", "POST", { name: p.name });
+          }}>{null}</Form>}
         </>
       )}
       <h2>Meccselőzmények</h2>
@@ -106,8 +103,8 @@ export function MatchSummary() {
           <p>{data.mode === "ranked" ? "Rangsorolt" : "Privát"} mérkőzés</p>
           <ol>
             {data.players.map((p) => (
-              <li key={p.name}>
-                <Link to={"/profil/" + p.name}>{p.name}</Link> · {p.delta} pont
+              <li key={p.place}>
+                {p.name ? <Link to={"/profil/" + p.name}>{p.name}</Link> : "Törölt játékos"} · {p.delta} pont
               </li>
             ))}
           </ol>

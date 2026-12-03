@@ -6,6 +6,7 @@ export interface Player {
   avatar_key: string;
   bio: string | null;
   rating: number;
+  images?: Partial<Record<"avatar" | "banner", string>>;
 }
 export interface Account {
   id: number;
@@ -13,6 +14,8 @@ export interface Account {
   email: string;
   role: "player" | "admin";
   profile: Player;
+  hero_id: string | null;
+  deletion_due_at: string | null;
 }
 export interface Page<T> {
   data: T[];
@@ -36,8 +39,8 @@ export async function api<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "Content-Type": "application/json",
   };
+  if (body !== undefined && !(body instanceof FormData)) headers["Content-Type"] = "application/json";
   if (method !== "GET") {
     let cookie = document.cookie
       .split("; ")
@@ -54,7 +57,7 @@ export async function api<T>(
     method,
     headers,
     credentials: "same-origin",
-    body: JSON.stringify(body),
+    body: body instanceof FormData ? body : JSON.stringify(body),
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));

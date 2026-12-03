@@ -1,0 +1,20 @@
+.pick-theater {
+  padding: 0;
+  width: min(94vw, 410px, 51dvh);
+  max-height: 96dvh;
+  border: 1px solid #ad9361;
+  background: #191d25;
+  color: #f7edd6;
+  border-radius: 8px;
+  overflow: auto;
+}
+.pick-theater::backdrop { background: rgb(10 13 22 / 86%); }
+.pick-theater > img, .pick-theater > video {
+  display: block; width: 100%; aspect-ratio: 9/16; max-height: 78dvh; object-fit: contain; background: #17191c;
+}
+.pick-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .8rem; }
+.pick-controls button { border-color: #9c8b6a; color: #fff3da; background: #303740; min-height: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pick-theater[open] { animation: pick-arrival .24s ease-out both; }
+  @keyframes pick-arrival { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+}

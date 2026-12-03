@@ -27,6 +27,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'deletion_due_at' => 'immutable_datetime',
         ];
     }
 }

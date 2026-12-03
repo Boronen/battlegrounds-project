@@ -3,6 +3,7 @@ import { api, type Account } from "../api";
 import { useSession } from "./Layout";
 import { GameIcon } from "../GameIcon";
 import { Field, Form } from "./forms";
+import { ProfileHeader, ImageUpload } from "./ProfileMedia";
 
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { setUser } = useSession(),
@@ -16,10 +17,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <Form key={register ? "register" : "login"}
         label={register ? "Fiók létrehozása" : "Belépés"}
         submit={async (values) => {
-          setUser(
-            await api<Account>(register ? "register" : "login", "POST", values),
-          );
-          navigate(location.state?.from || "/profil", { replace: true });
+          const account = await api<Account>(register ? "register" : "login", "POST", values);
+          setUser(account);
+          navigate(location.state?.from || (account.hero_id ? "/hosmuhely" : "/profil"), { replace: true });
         }}
       >
         {register && <Field name="name" label="Felhasználónév" />}
@@ -34,6 +34,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         )}
       </Form>
       <p className="auth-switch">{register ? "Már van fiókod?" : "Új játékos vagy?"} <Link state={location.state} to={register ? "/belepes" : "/regisztracio"}>{register ? "Belépés" : "Regisztráció"}</Link></p>
+      {!register && <Link to="/hos-aktivalas">Hősfiók aktiválása meghívókóddal</Link>}
       </div>
     </main>
   );
@@ -43,10 +44,16 @@ export function OwnProfile() {
   if (!user) return null;
   return (
     <main className="site-page profile-page">
-      <header className="profile-header"><GameIcon name={user.profile.avatar_key === "default_03" ? "crown" : user.profile.avatar_key === "default_02" ? "shield" : "swords"} size={54} /><div><small>Saját profil</small><h1>{user.profile.display_name || user.name}</h1></div><strong>{user.profile.rating} <small>rangpont</small></strong></header>
+      <ProfileHeader player={user.profile} own />
+      <nav aria-label="Profilmenü">
+        <Link to="/baratok">Barátok és üzenetek</Link>
+        {user.hero_id && <Link to="/hosmuhely">Saját hősműhely</Link>}
       <Link to={"/profil/" + user.name}>
         Nyilvános profil és meccselőzmények
       </Link>
+      </nav>
+      <div className="profile-uploads">{(["avatar", "banner"] as const).map(kind =>
+        <ImageUpload key={kind} kind={kind} saved={async () => setUser(await api<Account>("me"))} />)}</div>
       <h2>Játékosadatok</h2>
       <Form
         label="Profil mentése"
@@ -93,6 +100,17 @@ export function OwnProfile() {
           type="password"
         />
       </Form>
+      <section><h2>Fiók törlése</h2>
+        {user.deletion_due_at ? <>
+          <p>Az automatikus törlés ideje {new Date(user.deletion_due_at).toLocaleString("hu-HU")}. Eddig visszavonhatod a kérelmet.</p>
+          <Form label="Törlés visszavonása" submit={async () => setUser(await api<Account>("me/deletion", "DELETE"))}>{null}</Form>
+        </> : <>
+          <p>A kérelem után 72 óráig visszavonhatod a törlést. Ezután a fiókod, feltöltéseid és beszélgetéseid törlődnek.</p>
+          <Form label="Fióktörlés kérése" submit={async values => setUser(await api<Account>("me/deletion", "POST", values))}>
+            <Field name="current_password" label="Jelszó a törlés kéréséhez" type="password" />
+          </Form>
+        </>}
+      </section>
     </main>
   );
 }

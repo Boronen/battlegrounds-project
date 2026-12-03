@@ -10,6 +10,8 @@ class CommunityController extends Controller
     private function players()
     {
         return DB::table('profiles')->join('users', 'users.id', '=', 'profiles.user_id')
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('hero_studios')
+                ->whereColumn('hero_studios.user_id', 'users.id')->whereNull('claimed_at'))
             ->select('users.name', 'display_name', 'avatar_key', 'bio', 'rating');
     }
 
@@ -23,7 +25,11 @@ class CommunityController extends Controller
 
     public function profile(string $username)
     {
-        return $this->players()->where('users.name', $username)->firstOrFail();
+        $player = $this->players()->addSelect('users.id')->where('users.name', $username)->firstOrFail();
+        $player->images = DB::table('player_images')->where('user_id', $player->id)
+            ->whereIn('kind', ['avatar', 'banner'])->pluck('version', 'kind');
+
+        return $player;
     }
 
     public function history(string $username)
@@ -36,7 +42,7 @@ class CommunityController extends Controller
     public function summary(int $id)
     {
         $game = DB::table('games')->where('id', $id)->where('status', 'finished')->firstOrFail(['id', 'mode', 'ruleset']);
-        $game->players = DB::table('seats')->join('users', 'users.id', '=', 'seats.user_id')->where('game_id', $id)
+        $game->players = DB::table('seats')->leftJoin('users', 'users.id', '=', 'seats.user_id')->where('game_id', $id)
             ->orderBy('place')->get(['name', 'place', 'delta']);
 
         return $game;

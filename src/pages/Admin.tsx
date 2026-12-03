@@ -12,6 +12,7 @@ export function AdminLayout() {
         {[
           ["", "Áttekintés"],
           ["jatekosok", "Játékosok"],
+          ["hosfiokok", "Hősfiókok"],
           ["karakterek", "Karakterek"],
           ["meccsek", "Meccsek"],
           ["naplo", "Napló"],

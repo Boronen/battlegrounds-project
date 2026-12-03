@@ -42,6 +42,7 @@ import { gameAudio } from "./audio";
 import { HeroMediaBadges } from "./HeroMediaBadges";
 import { HeroMusicPlayer } from "./HeroMusicPlayer";
 import { HeroPortrait } from "./HeroPortrait";
+import { HeroPick, pickMedia } from "./HeroPick";
 import { HeroFrame } from "./HeroFrame";
 import "./hero-frame.css";
 import { arenaForMatch, arenaStyle } from "./arenas";
@@ -84,6 +85,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
     () => matchMedia("(max-width: 1050px), (max-height: 580px)").matches,
   );
   const [poolOpen, setPoolOpen] = useState(false);
+  const [pickedHero, setPickedHero] = useState<string | null>(null);
   const [sound, setSound] = useState(gameAudio.isEnabled());
   useEffect(() => {
     const failed = (event: Event) =>
@@ -513,6 +515,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
       onKeyDownCapture={() => void gameAudio.unlock()}
     >
       <header className="masthead">
+        {pickedHero && <HeroPick id={pickedHero} inMatch close={() => setPickedHero(null)} />}
         <a className="wordmark" href="#/">
           Utolsó pad<span>Csatatér</span>
         </a>
@@ -667,14 +670,13 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                             key={id}
                             className="hero-offer"
                             data-hero-id={id}
-                            onClick={() =>
-                              send({ type: "chooseHero", heroId: id })
-                            }
+                            onClick={async () => {
+                              if (await send({ type: "chooseHero", heroId: id })) setPickedHero(id);
+                            }}
                             disabled={!connected || busy}
                           >
                             <div className={`hero-art ${id}`}>
-                              <HeroPortrait id={id} />
-                              <i>✦</i>
+                              <img className="hero-character-art pick-offer-art" src={pickMedia(id).card} alt={candidate.name} />
                             </div>
                             <h2>
                               {candidate.name}

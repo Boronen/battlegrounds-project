@@ -17,8 +17,12 @@ import {
   AuditLog,
 } from "./pages/Admin";
 import { GameScreen } from "./GameScreen";
+import { DeckHome, ArenaGuide, HeroAlbum } from "./pages/Showcase";
+import { HeroStudio, HeroActivation, HeroInvites } from "./pages/HeroStudio";
+import { Friends } from "./pages/Friends";
 
 import "./pages/portal.css";
+import "./pages/showcase.css";
 
 function LiveGame() {
   const { id } = useParams();
@@ -29,7 +33,10 @@ const router = createHashRouter([
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <GameScreen /> },
+      { index: true, element: <DeckHome /> },
+      { path: "arena", element: <ArenaGuide /> },
+      { path: "hosok", element: <HeroAlbum /> },
+      { path: "hos-aktivalas", element: <HeroActivation /> },
       { path: "gyakorlas", element: <GameScreen /> },
       { path: "belepes", element: <AuthPage /> },
       { path: "regisztracio", element: <AuthPage register /> },
@@ -40,6 +47,8 @@ const router = createHashRouter([
         element: <RequireAccount />,
         children: [
           { path: "profil", element: <OwnProfile /> },
+          { path: "hosmuhely", element: <HeroStudio /> },
+          { path: "baratok", element: <Friends /> },
           { path: "lobbi", element: <LobbyPage /> },
           { path: "jatek/:id", element: <LiveGame /> },
         ],
@@ -56,6 +65,7 @@ const router = createHashRouter([
               { path: "karakterek", element: <AdminCharacters /> },
               { path: "meccsek", element: <AdminGames /> },
               { path: "naplo", element: <AuditLog /> },
+              { path: "hosfiokok", element: <HeroInvites /> },
             ],
           },
         ],
