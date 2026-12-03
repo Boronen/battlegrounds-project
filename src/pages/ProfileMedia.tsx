@@ -17,24 +17,33 @@ export function ProfileHeader({
   const { avatar, banner } = player.images || {};
   return (
     <header className="profile-header">
-      {banner && (
-        <img className="profile-banner" src={"/api/images/" + banner} alt="" />
-      )}
-      <div>
-        {avatar ? (
-          <img className="profile-face" src={"/api/images/" + avatar} alt="" />
-        ) : (
-          <GameIcon
-            name={avatarIcons[player.avatar_key] || "swords"}
-            size={48}
-          />
-        )}
+      <img
+        className="profile-banner"
+        src={banner ? "/api/images/" + banner : "/art/iskolaudvar.webp"}
+        alt=""
+      />
+      <div className="profile-identity">
+        <div className="avatar-ring">
+          {avatar ? (
+            <img
+              className="profile-face"
+              src={"/api/images/" + avatar}
+              alt=""
+            />
+          ) : (
+            <GameIcon
+              name={avatarIcons[player.avatar_key] || "swords"}
+              size={48}
+            />
+          )}
+        </div>
         <div>
           {own && <small>Saját profil</small>}
           <h1>{player.display_name}</h1>
           <span>{player.rating} rangpont</span>
         </div>
       </div>
+      {player.bio && <p className="profile-bio">{player.bio}</p>}
     </header>
   );
 }

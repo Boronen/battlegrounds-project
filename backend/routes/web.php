@@ -21,6 +21,7 @@ Route::prefix('api')->group(function () {
 
     Route::middleware(['auth:sanctum', 'can:play'])->group(function () {
         Route::get('me', [AccountController::class, 'me']);
+        Route::get('me/presence', fn () => response()->noContent());
         Route::post('me/deletion', [AccountController::class, 'requestDeletion'])->middleware('throttle:10,1');
         Route::delete('me/deletion', [AccountController::class, 'cancelDeletion']);
         Route::post('me/images/{kind}', [PlayerImageController::class, 'store'])->whereIn('kind', ['avatar', 'banner', 'reference'])->middleware('throttle:20,1');
@@ -41,6 +42,8 @@ Route::prefix('api')->group(function () {
         Route::post('queue', [LobbyController::class, 'enter'])->defaults('operation', 'queue');
         Route::post('lobbies', [LobbyController::class, 'enter'])->defaults('operation', 'create');
         Route::post('lobbies/join', [LobbyController::class, 'enter'])->defaults('operation', 'join');
+        Route::post('friends/{id}/invite', [LobbyController::class, 'invite'])->whereNumber('id')->middleware('throttle:30,1');
+        Route::post('friends/{id}/join', [LobbyController::class, 'joinInvite'])->whereNumber('id');
         Route::post('lobbies/{id}/{action}', [LobbyController::class, 'action'])->whereIn('action', ['ready', 'leave', 'start']);
         Route::post('game-tickets', [LobbyController::class, 'ticket'])->middleware('throttle:60,1');
 

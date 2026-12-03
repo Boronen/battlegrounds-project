@@ -50,10 +50,8 @@ class LobbyController extends Controller
             if ($operation === 'queue') {
                 $game = DB::table('games')->where(['mode' => 'ranked', 'status' => 'waiting'])->oldest('id')->first();
             }
-            $id = $game?->id ?? DB::table('games')->insertGetId(['mode' => $operation === 'queue' ? 'ranked' : 'private',
-                'code' => strtoupper(Str::random(8)), 'seed' => random_int(1, 2147483647), 'created_at' => now(), 'updated_at' => now()]);
-            abort_if(DB::table('seats')->where('game_id', $id)->count() >= 8, 409, 'A szoba megtelt.');
-            DB::table('seats')->insert(['game_id' => $id, 'user_id' => $userId, 'ready' => $operation === 'queue']);
+            $id = $game?->id ?? $this->createGame($operation === 'queue' ? 'ranked' : 'private');
+            $this->seat($id, $userId, $operation === 'queue');
             if ($operation === 'queue' && DB::table('seats')->where('game_id', $id)->count() === 8) {
                 $this->begin($id);
             }
@@ -69,6 +67,61 @@ class LobbyController extends Controller
         DB::table('games')->where('id', $id)->update(['status' => 'running', 'catalog' => json_encode($catalog), 'heartbeat' => now(), 'updated_at' => now()]);
     }
 
+    private function createGame(string $mode): int
+    {
+        return DB::table('games')->insertGetId(['mode' => $mode, 'code' => strtoupper(Str::random(8)),
+            'seed' => random_int(1, 2147483647), 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    private function seat(int $game, int $user, bool $ready = false): void
+    {
+        abort_if(DB::table('seats')->where('game_id', $game)->count() >= 8, 409, 'A szoba megtelt.');
+        DB::table('seats')->insert(['game_id' => $game, 'user_id' => $user, 'ready' => $ready]);
+    }
+
+    private function friend(int $id, int $me): object
+    {
+        return DB::table('friendships')->where('id', $id)->whereNotNull('accepted_at')
+            ->where(fn ($q) => $q->where('lower_id', $me)->orWhere('upper_id', $me))->lockForUpdate()->firstOrFail();
+    }
+
+    public function invite(Request $request, int $id)
+    {
+        $me = $request->user()->id;
+        return $this->mutate(function () use ($me, $id) {
+            $friend = $this->friend($id, $me);
+            $other = $friend->lower_id == $me ? $friend->upper_id : $friend->lower_id;
+            abort_if($this->membership($other), 409, 'A barátod már egy másik szobában vagy meccsben van.');
+            $room = $this->membership($me);
+            abort_if($room && ($room->mode !== 'private' || $room->status !== 'waiting'), 409, 'Játékost várakozó privát szobába hívhatsz.');
+            $game = $room?->id ?? $this->createGame('private');
+            if (! $room) {
+                $this->seat($game, $me);
+            }
+            abort_if(DB::table('seats')->where('game_id', $game)->count() >= 8, 409, 'A szoba megtelt.');
+            DB::table('friend_game_invites')->updateOrInsert(['friendship_id' => $id], [
+                'game_id' => $game, 'sender_id' => $me, 'expires_at' => now()->addMinutes(15),
+            ]);
+            return response()->noContent();
+        });
+    }
+
+    public function joinInvite(Request $request, int $id)
+    {
+        $me = $request->user()->id;
+        return $this->mutate(function () use ($me, $id) {
+            $this->friend($id, $me);
+            $invite = DB::table('friend_game_invites')->where('friendship_id', $id)
+                ->where('sender_id', '!=', $me)->where('expires_at', '>', now())->firstOrFail();
+            $room = $this->membership($invite->sender_id);
+            abort_unless($room && $room->id == $invite->game_id && $room->status === 'waiting' && $room->mode === 'private', 409, 'A szoba már nem fogad játékosokat.');
+            abort_if($this->membership($me), 409, 'Már van aktív játékod.');
+            $this->seat($room->id, $me);
+            DB::table('friend_game_invites')->where('friendship_id', $id)->delete();
+            return response()->noContent();
+        });
+    }
+
     public function action(Request $request, int $id, string $action)
     {
         return $this->mutate(function () use ($request, $id, $action) {
@@ -77,6 +130,7 @@ class LobbyController extends Controller
             $members = DB::table('seats')->where('game_id', $id);
             $mine = (clone $members)->where('user_id', $request->user()->id);
             if ($action === 'leave') {
+                DB::table('friend_game_invites')->where(['game_id' => $id, 'sender_id' => $request->user()->id])->delete();
                 $mine->delete();
                 if (! $members->exists()) {
                     DB::table('games')->where('id', $id)->update(['status' => 'void']);

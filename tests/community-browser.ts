@@ -39,9 +39,10 @@ try {
     reducedMotion: "reduce",
   });
   for (const p of [page, guest])
-    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("pageerror", (e) => errors.push(p.url() + "\n" + (e.stack || e.message)));
+  await page.route("https://www.youtube.com/**", route => route.abort());
   for (const [name, path, title] of [
-    ["kezdolap", "/", "Utolsó pad."],
+    ["kezdolap", "/", "Csatatér."],
     ["arena", "/arena", "A csatatér"],
     ["hosalbum", "/hosok", "Hősalbum"],
   ]) {
@@ -49,30 +50,20 @@ try {
       [page, "desktop"],
       [guest, "mobile"],
     ] as const) {
-      await expect(async () => {
-        await p.goto(base + "/#" + path);
-        await p
-          .getByRole("heading", { name: title, exact: true })
-          .waitFor({ timeout: 3000 });
-        await p.evaluate(async () => {
-          await document.fonts.ready;
-          await Promise.all(
-            [...document.images].map((img) =>
-              img.decode().catch(() => undefined),
-            ),
-          );
-        });
-        await p.screenshot({
-          path: output + "/" + name + "-" + screen + ".png",
-          fullPage: true,
-          animations: "disabled",
-        });
-        assert.ok(
-          await p
-            .locator("html")
-            .evaluate((node) => node.scrollWidth <= innerWidth),
-        );
-      }).toPass({ timeout: 20000, intervals: [300, 1000] });
+      await p.goto(base + "/#" + path);
+      await expect(p.getByRole("heading", { name: title, exact: true })).toBeVisible();
+      await p.evaluate(async () => {
+        await document.fonts.ready;
+        const images = [...document.images].filter(img => img.getClientRects().length);
+        for (const img of images) img.loading = "eager";
+        await Promise.all(images.map(img => img.decode()));
+      });
+      await p.screenshot({
+        path: output + "/" + name + "-" + screen + ".png",
+        fullPage: true,
+        animations: "disabled",
+      });
+      assert.ok(await p.locator("html").evaluate(node => node.scrollWidth <= innerWidth));
     }
   }
   await page.getByLabel("Hős kiválasztása").selectOption("original-2");
@@ -93,24 +84,38 @@ try {
     /placeholder.webp$/,
   );
   await guest.keyboard.press("Escape");
+  await page.goto(base + "/#/arena");
+  await page.getByRole("button", { name: "Következő aréna" }).click();
+  await page.getByRole("button", { name: "Összes aréna" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Cédrusliget/ })
+    .click();
+  await expect(page.locator(".arena-display figcaption")).toContainText(
+    "Cédrusliget",
+  );
   await register(page, alice);
   await register(guest, bob);
+  const bio = "A privát meccseken új hősöket próbálok ki.";
+  await page.getByLabel("Bemutatkozás").fill(bio);
+  await page.getByRole("button", { name: "Profil mentése" }).click();
+  await expect(page.locator(".profile-bio")).toHaveText(bio);
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+  await page.screenshot({ path: output + "/profil-desktop.png" });
   const bytes = Buffer.from(
     "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
     "base64",
   );
   for (const label of ["Profilkép", "Borítókép"]) {
-    await page
-      .getByLabel(label, { exact: true })
-      .setInputFiles({
-        name: "proba.gif",
-        mimeType: "image/gif",
-        buffer: bytes,
-      });
+    await page.getByLabel(label, { exact: true }).setInputFiles({
+      name: "proba.gif",
+      mimeType: "image/gif",
+      buffer: bytes,
+    });
     await page.getByRole("button", { name: label + " feltöltése" }).click();
     await expect(
       page.locator(label === "Profilkép" ? ".profile-face" : ".profile-banner"),
-    ).toBeVisible();
+    ).toHaveAttribute("src", /\/api\/images\//);
   }
   await page.getByLabel("Jelszó a törlés kéréséhez").fill(password);
   await page.getByRole("button", { name: "Fióktörlés kérése" }).click();
@@ -120,12 +125,21 @@ try {
   ).toBeVisible();
   await page.goto(base + "/#/profil/" + bob);
   await page.getByRole("button", { name: "Barátmeghívó küldése" }).click();
-  await page.getByText("Mentve.", { exact: true }).waitFor();
+  await page.getByText("Függő barátkérelem.", { exact: false }).waitFor();
   await guest.goto(base + "/#/baratok");
-  await guest.getByRole("button", { name: "Elfogadás" }).click();
   await guest.getByRole("button", { name: alice }).click();
-  await page.goto(base + "/#/baratok");
+  await guest.getByRole("button", { name: "Elfogadás" }).click();
+  await guest.getByRole("button", { name: "Üzenet", exact: true }).click();
+  await page.getByRole("button", { name: "Barátok", exact: true }).click();
   await page.getByRole("button", { name: bob }).click();
+  const actions = page.getByRole("navigation", { name: "Játékosműveletek" });
+  assert.deepEqual(await actions.locator("a,button").allTextContents(), [
+    "Profil ↗",
+    "Meghívás játékba",
+    "Üzenet",
+    "Törlés",
+  ]);
+  await actions.getByRole("button", { name: "Üzenet", exact: true }).click();
   for (const [sender, recipient, message] of [
     [page, guest, "Szia, indulhat a meccs?"],
     [guest, page, "Indulhat!"],
@@ -138,7 +152,24 @@ try {
   }
   await guest.reload();
   await guest.getByRole("button", { name: alice }).click();
+  await guest.getByRole("button", { name: "Üzenet", exact: true }).click();
   await guest.getByRole("log").getByText("Indulhat!").waitFor();
+  await actions.getByRole("button", { name: "Meghívás játékba" }).click();
+  await expect(
+    actions.getByRole("button", { name: "Játékmeghívó elküldve" }),
+  ).toBeVisible();
+  await page.screenshot({ path: output + "/baratpanel.png" });
+  await guest.getByRole("button", { name: "Csatlakozás a játékhoz" }).click();
+  await expect(guest.getByText("2 / 8 játékos")).toBeVisible();
+  await guest.getByRole("button", { name: "Barátok", exact: true }).click();
+  const mobilePanel = guest.getByRole("dialog");
+  await mobilePanel.getByRole("button", { name: alice }).click();
+  await mobilePanel.getByRole("link", { name: /Profil/ }).click();
+  await expect(mobilePanel).not.toBeVisible();
+  await expect(guest.getByRole("heading", { name: alice })).toBeVisible();
+  await expect(
+    guest.getByText("Már barátok vagytok.", { exact: false }),
+  ).toBeVisible();
   await page.goto(base + "/#/gyakorlas");
   await page.getByRole("button", { name: "Mérkőzés indítása" }).click();
   await page.locator(".hero-offer").first().click();

@@ -3,177 +3,211 @@ import { Link } from "react-router";
 import { HEROES } from "../../shared/catalog";
 import { POWER_DEFS } from "../../shared/hero-powers";
 import { HeroPick, pickMedia } from "../HeroPick";
+import { ARENAS } from "../arenas";
+import { ArenaDisplay } from "./ArenaDisplay";
+
+const featured = ["original-3", "original-1", "original-2"];
+const heroes = featured.map((id) => HEROES.find((hero) => hero.id === id)!);
 
 export function DeckHome() {
+  const [film, setFilm] = useState<string>();
   return (
-    <main className="showcase deck-home">
-      <section className="deck-cover">
-        <div className="cover-copy">
-          <p className="game-format">Stratégiai kártyajáték</p>
-          <h1>
-            Utolsó pad<span>.</span>
+    <main className="club-home">
+      <section className="tin-cover">
+        <div className="cover-title">
+          <h1 aria-label="Csatatér.">
+            Csata<span>tér.</span>
           </h1>
           <p>
-            Válassz hőst, toborozz a fogadóban, és maradj talpon az utolsó
-            párbajig.
+            Az osztály egy pakliban. Válassz hőst, rakd össze a csapatod, és
+            maradj talpon az utolsó párbajig.
           </p>
-          <Link className="play-link" to="/gyakorlas">
+          <Link to="/gyakorlas" className="club-cta">
             Játék indítása <span aria-hidden="true">↗</span>
           </Link>
         </div>
         <img
-          className="pixel-cover"
-          src="/art/classroom-pixel.webp"
-          width="1672"
-          height="941"
+          className="tin-art"
+          src="/art/asztali-arena.webp"
+          alt="Nyitott tolltartóból épült pixelaréna, apró figurákkal és Vera, illetve Gergő kártyájával."
+          width="1200"
+          height="800"
           fetchPriority="high"
-          alt="Pixelrajzos tanterem, ahol a diákok a padra terített kártyák és egy apró vár köré gyűlnek."
         />
       </section>
-      <nav className="chapter-links" aria-label="Fedezd fel a játékot">
-        <Link to="/arena">
-          A fogadótól a csatáig <span aria-hidden="true">↗</span>
-        </Link>
+      <div className="game-facts" aria-label="A játék számokban">
+        <span>
+          <b>8</b> játékos egy asztalnál
+        </span>
         <Link to="/hosok">
-          A {HEROES.length} hős albuma <span aria-hidden="true">↗</span>
+          <b>{HEROES.length}</b> választható hős ↗
         </Link>
-      </nav>
-      <section className="home-shelf">
-        <h2>Az osztály hősei</h2>
-        <HeroShelf featured />
+        <Link to="/arena">
+          <b>{ARENAS.length}</b> különböző aréna ↗
+        </Link>
+      </div>
+      <section className="cast-section">
+        <header>
+          <h2>
+            Az osztályból
+            <br />
+            az arénába.
+          </h2>
+          <Link to="/hosok">Teljes hősalbum ↗</Link>
+        </header>
+        <div className="cast-line">
+          {heroes.map((hero) => (
+            <article key={hero.id} data-person={hero.id}>
+              <button
+                className="cast-film"
+                onClick={() => setFilm(hero.id)}
+                aria-label={hero.name + " kisfilmje"}
+              >
+                <img loading="lazy" src={pickMedia(hero.id).card} alt="" />
+                <span aria-hidden="true">▶</span>
+              </button>
+              <div>
+                <h3>{hero.name}</h3>
+                <span>{POWER_DEFS[hero.id]?.name}</span>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
+      <section className="school-story">
+        <img
+          src="/art/iskolaudvar.webp"
+          alt="Napsütötte iskolaudvar röplabdapályával, pixelrajzon."
+          loading="lazy"
+        />
+        <div>
+          <h2>
+            Hívd ki
+            <br />a többieket.
+          </h2>
+          <p>
+            Nyiss egy privát asztalt, hívd meg a barátaidat, és indítsátok
+            együtt a meccset.
+          </p>
+          <Link className="club-cta" to="/lobbi">
+            Online játék ↗
+          </Link>
+        </div>
+      </section>
+      {film && <HeroPick id={film} close={() => setFilm(undefined)} />}
     </main>
   );
 }
 
 export function ArenaGuide() {
-  const tactics = [
-    [
-      "Toborzás",
-      "A fogadóban aranyból vásárolsz. A megvett egységet a kezedből teheted a táblára.",
-    ],
-    [
-      "Felállás",
-      "Rendezd sorba a csapatod. Három azonos egység aranykártyává egyesül, kijátszásakor magasabb szintről választhatsz jutalmat.",
-    ],
-    [
-      "Párbaj",
-      "A csapatok automatikusan harcolnak. Két csata között újra a fogadóban alakíthatod a következő kör felállását.",
-    ],
-  ];
   return (
-    <main className="showcase arena-guide">
-      <header>
+    <main className="arena-book">
+      <header className="book-head">
         <h1>A csatatér</h1>
-        <p>Nyolc hely az arénában. A csapatodról a fogadóban döntesz.</p>
-        <Link className="play-link" to="/gyakorlas">
-          Játék indítása <span aria-hidden="true">↗</span>
-        </Link>
+        <p>Tíz helyszín, ugyanaz a tét. Lapozd végig a játéktáblákat!</p>
       </header>
-      <figure>
-        <img
-          src="/hero-picks/arena.webp"
-          alt="Játéktábla a toborzási szakaszban, felül a fogadóval és alul a saját csapattal"
-        />
-      </figure>
-      <section className="tactics" aria-label="Egy kör menete">
-        {tactics.map(([name, text]) => (
-          <article key={name}>
-            <h2>{name}</h2>
-            <p>{text}</p>
-          </article>
-        ))}
+      <ArenaDisplay />
+      <section className="round-guide">
+        <h2>Egy kör menete</h2>
+        <dl>
+          <div>
+            <dt>Toborzás</dt>
+            <dd>
+              A fogadóban aranyért veszel egységeket. A kezedből játszhatod ki
+              őket.
+            </dd>
+          </div>
+          <div>
+            <dt>Felállás</dt>
+            <dd>
+              A helyük számít. Rendezd sorba a csapatod, vagy gyűjts három
+              egyforma lapot egy aranykártyához.
+            </dd>
+          </div>
+          <div>
+            <dt>Párbaj</dt>
+            <dd>
+              A csapatok automatikusan harcolnak. Utána újra a fogadóban döntesz
+              a folytatásról.
+            </dd>
+          </div>
+        </dl>
+        <Link className="club-cta" to="/gyakorlas">
+          Kipróbálom ↗
+        </Link>
       </section>
     </main>
   );
 }
 
 export function HeroAlbum() {
-  return (
-    <main className="showcase hero-album">
-      <header>
-        <h1>Hősalbum</h1>
-        <p>A hősöd képessége már az első körben alakíthatja a taktikádat.</p>
-      </header>
-      <HeroShelf />
-    </main>
-  );
-}
-
-function HeroShelf({ featured = false }: { featured?: boolean }) {
   const [id, setId] = useState("original-3");
-  const [preview, setPreview] = useState(false);
-  const selected = HEROES.find((item) => item.id === id)!;
-  const power = POWER_DEFS[id];
-  const media = pickMedia(id);
+  const [film, setFilm] = useState(false);
+  const hero = HEROES.find((item) => item.id === id)!;
+  const power = POWER_DEFS[id],
+    media = pickMedia(id);
   return (
-    <>
-      <div className="hero-variants" aria-label="Hősök saját kisfilmmel">
-        {["original-3", "original-1", "original-2"].map((key) => {
-          const item = HEROES.find((h) => h.id === key)!;
-          return (
+    <main className="album-book">
+      <header className="book-head">
+        <h1>Hősalbum</h1>
+        <p>
+          Válassz az osztály {HEROES.length} hőse közül. Melyik képesség köré
+          építenél csapatot?
+        </p>
+      </header>
+      <section className="album-spread" data-person={id}>
+        <nav className="album-index" aria-label="Hősök saját kisfilmmel">
+          {heroes.map((item) => (
             <button
-              key={key}
-              type="button"
-              aria-pressed={key === id}
-              onClick={() => setId(key)}
+              key={item.id}
+              aria-pressed={id === item.id}
+              onClick={() => setId(item.id)}
             >
-              <img src={pickMedia(key).card} alt="" loading="lazy" />
+              <img src={pickMedia(item.id).card} alt="" />
               <span>{item.name}</span>
-              {key === id && <span aria-hidden="true">✓</span>}
+              {id === item.id && <b aria-hidden="true">✓</b>}
             </button>
-          );
-        })}
-      </div>
-      <section
-        className="album-card"
-        aria-label="Választott hős"
-        data-hero={id}
-      >
-        <div className="album-art">
+          ))}
+          <label>
+            Hős kiválasztása
+            <select value={id} onChange={(e) => setId(e.target.value)}>
+              {HEROES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </nav>
+        <figure>
           <img
             key={id}
             src={media.card}
-            loading={featured ? "lazy" : "eager"}
             alt={
               media.placeholder
-                ? "Iránytűs helyőrző kártya"
-                : selected.name + " renderelt kártyája"
+                ? "Iránytűs helyőrző"
+                : hero.name + " hőskártyája"
             }
           />
-        </div>
-        <div className="album-notes">
-          {!featured && (
-            <label>
-              Hős kiválasztása
-              <select value={id} onChange={(e) => setId(e.target.value)}>
-                {HEROES.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+        </figure>
+        <div className="hero-entry" aria-live="polite">
+          <h2>{hero.name}</h2>
+          <h3>{power?.name || "Hősképesség"}</h3>
+          <p>{power?.text || hero.text}</p>
+          {power && (
+            <strong>
+              {power.passive ? "Passzív képesség" : power.cost + " arany"}
+            </strong>
           )}
-          <div key={id} className="album-power" aria-live="polite">
-            <h2>{selected.name}</h2>
-            <h3>{power?.name || "Hősképesség"}</h3>
-            <p>{power?.text || selected.text}</p>
-            {power && (
-              <small>
-                {power.passive ? "Passzív képesség" : power.cost + " arany"}
-              </small>
-            )}
-          </div>
-          <button className="play-link" onClick={() => setPreview(true)}>
-            Pick előnézete <span aria-hidden="true">▷</span>
+          <button className="club-cta" onClick={() => setFilm(true)}>
+            Pick előnézete ▷
           </button>
           {media.placeholder && (
-            <small>Ehhez a hőshöz egyelőre a helyőrző animáció tartozik.</small>
+            <small>A saját kisfilm elkészültéig a helyőrző látható.</small>
           )}
         </div>
       </section>
-      {preview && <HeroPick id={id} close={() => setPreview(false)} />}
-    </>
+      {film && <HeroPick id={id} close={() => setFilm(false)} />}
+    </main>
   );
 }

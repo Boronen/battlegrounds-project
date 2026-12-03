@@ -34,7 +34,8 @@ try {
  await mkdir('test-results',{recursive:true});
  await page.screenshot({path:'test-results/catalog-templates.png',fullPage:true});
  assert.equal(await dialog.locator('.pool-card>.tribe-surface').count(),83);
- assert.equal(await dialog.locator('.pool-card img').count(),0);
+ assert.ok(await dialog.locator('.pool-card > img.tribe-surface').evaluateAll(images =>
+   images.length > 0 && images.every(image => image.getAttribute('src')?.startsWith('/art/tribes/'))));
  assert.equal(await dialog.getByRole('combobox',{name:'Törzs'}).locator('option').count(),8);
  assert.deepEqual((await dialog.locator('.pool-card').evaluateAll(cards=>cards.map(c=>Number(c.getAttribute('data-card-id'))))).sort((a,b)=>a-b),match.activeCardIds);
  assert.equal(await dialog.locator('.pool-tier').count(),6);
@@ -71,6 +72,7 @@ try {
  await dialog.waitFor({state:'detached'});
  assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);
  await page.locator('.hero-offer').first().click();
+ await page.getByRole('button',{name:'Tovább a játékhoz'}).click();
  await page.locator('.shop .unit').first().waitFor();
  await toggle.click();
  assert.equal(await dialog.locator('.pool-card').count(),83);
@@ -85,8 +87,7 @@ try {
  await dialog.getByRole('button',{name:'Kártyakatalógus bezárása'}).click();
  await page.locator('.shop .unit').first().click();
  await page.locator('.hand .unit').waitFor();
- assert.equal(await page.locator('.unit img').count(),0);
- assert.ok(await page.locator('.shop .unit>.tribe-surface').count()>0);
+ assert.ok(await page.locator('.shop .unit > img.tribe-surface').count() > 0);
  await page.setViewportSize({width:1440,height:1000});
  await page.screenshot({path:'test-results/game-templates.png',fullPage:true});
  assert.deepEqual(errors,[]);

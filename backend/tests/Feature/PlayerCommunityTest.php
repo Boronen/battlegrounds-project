@@ -52,6 +52,31 @@ class PlayerCommunityTest extends TestCase
         DB::table('chat_messages')->insert(['friendship_id' => $row, 'sender_id' => $c->id, 'body' => 'idegen', 'created_at' => now()]);
     }
 
+    public function test_game_invite_is_private_expires_and_joins_the_original_room(): void
+    {
+        $host = $this->player('host');
+        $guest = $this->player('guest');
+        $other = $this->player('outside');
+        $this->actingAs($host)->postJson('/api/friends', ['name' => 'guest'])->assertNoContent();
+        $id = $this->getJson('/api/friends')->json('0.id');
+        $path = "/api/friends/$id";
+        $this->postJson("$path/invite")->assertNotFound();
+        $this->actingAs($guest)->patchJson($path, ['action' => 'accept'])->assertNoContent();
+        $this->actingAs($host)->postJson("$path/invite")->assertNoContent();
+        $room = $this->getJson('/api/lobbies/current')->assertJsonPath('mode', 'private')->json('id');
+        $this->postJson("$path/invite")->assertNoContent();
+        $this->assertDatabaseCount('friend_game_invites', 1);
+        $this->postJson("$path/join")->assertNotFound();
+        $this->actingAs($other)->postJson("$path/join")->assertNotFound();
+        $this->actingAs($guest)->getJson('/api/friends')->assertJsonPath('0.invite', 'received');
+        $this->travel(16)->minutes();
+        $this->postJson("$path/join")->assertNotFound();
+        $this->actingAs($host)->postJson("$path/invite")->assertNoContent();
+        $this->actingAs($guest)->postJson("$path/join")->assertNoContent();
+        $this->getJson('/api/lobbies/current')->assertJsonPath('id', $room)->assertJsonCount(2, 'members');
+        $this->assertDatabaseCount('friend_game_invites', 0);
+    }
+
     public function test_one_time_activation_private_studio_and_image_visibility(): void
     {
         $this->seed(HeroAccountSeeder::class);

@@ -41,7 +41,10 @@ try{
  await page.locator('.start-button:enabled').waitFor();
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});
-  await fit('lobby '+width);await hit(page.locator('.opening-copy .start-button'),'lobby '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), 'lobby width '+width);
+  const start = page.locator('.practice-cover .start-button');
+  await start.scrollIntoViewIfNeeded();
+  await hit(start,'lobby '+width);
  }
  await page.setViewportSize({width:390,height:844});
  await shot('lobby-phone');
@@ -52,7 +55,9 @@ try{
  await page.locator('.hero-reroll button').click();
  await page.getByRole('button',{name:'Új hősök (2/3)'}).waitFor();
  for(const [width,height] of sizes){
-  await page.setViewportSize({width,height});await fit('heroes '+width);
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>new Promise<void>(resolve => requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await fit('heroes '+width);
   await hit(page.locator('.hero-reroll button,.hero-offer'),'heroes '+width);
   if(width===390)await shot('heroes-phone');
  }
@@ -68,8 +73,8 @@ try{
  await page.locator('.round-actions .primary').click();await page.locator('.power-launch').waitFor();
  const session=[...server.sessions.values()][0];
  const frozenOffer=await page.locator('.spell-offer').getAttribute('data-spell-id');
- await page.locator('.spell-offer button').click();
- await page.locator('.spell-in-hand button').click();
+ await page.locator('.spell-offer .spell-card').click();
+ await page.locator('.spell-in-hand .spell-card').click();
  await page.locator('.spell-targets button').first().click();
  await page.locator('.spell-in-hand').waitFor({state:'detached'});
  assert.notEqual(await page.locator('.spell-offer').getAttribute('data-spell-id'),frozenOffer);

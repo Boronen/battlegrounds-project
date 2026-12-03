@@ -1,7 +1,7 @@
 import { ProfileHeader } from "./ProfileMedia";
 import { GameIcon } from "../GameIcon";
 import { useSession } from "./Layout";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, useResource, type Page, type Player } from "../api";
 import { Form, Pager } from "./forms";
@@ -21,7 +21,10 @@ export function Leaderboard() {
   );
   return (
     <main className="site-page ranking-page">
-      <header className="portal-title"><GameIcon name="crown" size={42} /><h1>Ranglista</h1></header>
+      <header className="portal-title">
+        <GameIcon name="crown" size={42} />
+        <h1>Ranglista</h1>
+      </header>
       <label>
         Játékos keresése
         <input
@@ -39,9 +42,13 @@ export function Leaderboard() {
           <ol className="ranking-list" start={(page - 1) * 20 + 1}>
             {data.data.map((p, index) => (
               <li key={p.name}>
-                <span aria-label="Találat sorszáma">{(page - 1) * 20 + index + 1}.</span>
+                <span aria-label="Találat sorszáma">
+                  {(page - 1) * 20 + index + 1}.
+                </span>
                 <Link to={"/profil/" + p.name}>{p.display_name}</Link>
-                <strong>{p.rating} <small>pont</small></strong>
+                <strong>
+                  {p.rating} <small>pont</small>
+                </strong>
               </li>
             ))}
           </ol>
@@ -57,9 +64,17 @@ export function PublicProfile() {
   const { username } = useParams(),
     [page, setPage] = useState(1);
   const path = "profiles/" + encodeURIComponent(username!);
-  const profile = useResource<Player>(path),
+  const profile = useResource<Player & { friendship?: "accepted" | "pending" }>(
+      path,
+    ),
     history = useResource<Page<Result>>(path + "/matches?page=" + page);
   const p = profile.data;
+  const reload = profile.reload;
+  useEffect(() => {
+    if (p?.friendship !== "pending") return;
+    const timer = window.setTimeout(reload, 6000);
+    return () => window.clearTimeout(timer);
+  }, [p?.friendship, reload]);
   return (
     <main className="site-page">
       {!p && <h1>{username}</h1>}
@@ -67,10 +82,26 @@ export function PublicProfile() {
       {p && (
         <>
           <ProfileHeader player={p} />
-          <p>{p.bio}</p>
-          {user && user.name !== p.name && <Form label="Barátmeghívó küldése" submit={async () => {
-            await api("friends", "POST", { name: p.name });
-          }}>{null}</Form>}
+          {user &&
+            user.name !== p.name &&
+            (p.friendship ? (
+              <p>
+                {p.friendship === "accepted"
+                  ? "Már barátok vagytok."
+                  : "Függő barátkérelem."}{" "}
+                <Link to="/baratok">Barátlista ↗</Link>
+              </p>
+            ) : (
+              <Form
+                label="Barátmeghívó küldése"
+                submit={async () => {
+                  await api("friends", "POST", { name: p.name });
+                  profile.reload();
+                }}
+              >
+                {null}
+              </Form>
+            ))}
         </>
       )}
       <h2>Meccselőzmények</h2>
@@ -104,7 +135,12 @@ export function MatchSummary() {
           <ol>
             {data.players.map((p) => (
               <li key={p.place}>
-                {p.name ? <Link to={"/profil/" + p.name}>{p.name}</Link> : "Törölt játékos"} · {p.delta} pont
+                {p.name ? (
+                  <Link to={"/profil/" + p.name}>{p.name}</Link>
+                ) : (
+                  "Törölt játékos"
+                )}{" "}
+                · {p.delta} pont
               </li>
             ))}
           </ol>

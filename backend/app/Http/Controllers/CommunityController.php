@@ -23,13 +23,20 @@ class CommunityController extends Controller
             ->orderByDesc('rating')->orderBy('users.id')->paginate(20);
     }
 
-    public function profile(string $username)
+    public function profile(Request $request, string $username)
     {
         $player = $this->players()->addSelect('users.id')->where('users.name', $username)->firstOrFail();
         $player->images = DB::table('player_images')->where('user_id', $player->id)
             ->whereIn('kind', ['avatar', 'banner'])->pluck('version', 'kind');
 
-        return $player;
+        if ($me = $request->user()?->id) {
+            $relation = DB::table('friendships')->where([
+                'lower_id' => min($me, $player->id), 'upper_id' => max($me, $player->id),
+            ])->first();
+            $player->friendship = $relation ? ($relation->accepted_at ? 'accepted' : 'pending') : null;
+        }
+
+        return response()->json($player)->header('Cache-Control', 'private, no-store');
     }
 
     public function history(string $username)

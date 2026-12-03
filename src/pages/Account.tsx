@@ -11,7 +11,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   return (
     <main className="site-page auth-page">
       <aside className="auth-art" aria-hidden="true">
-        <img src="/art/classroom-pixel.webp" alt="" />
+        <img src="/art/iskolaudvar.webp" alt="" />
       </aside>
       <div className="auth-fields">
         <h1>{register ? "Regisztráció" : "Belépés"}</h1>

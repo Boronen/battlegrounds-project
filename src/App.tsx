@@ -21,8 +21,8 @@ import { DeckHome, ArenaGuide, HeroAlbum } from "./pages/Showcase";
 import { HeroStudio, HeroActivation, HeroInvites } from "./pages/HeroStudio";
 import { Friends } from "./pages/Friends";
 
-import "./pages/portal.css";
-import "./pages/showcase.css";
+import "./pages/club.css";
+import "./pages/social.css";
 
 function LiveGame() {
   const { id } = useParams();

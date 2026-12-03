@@ -11,15 +11,21 @@ class FriendController extends Controller
     public function index(Request $request)
     {
         $me = $request->user()->id;
-        return DB::table('friendships as f')
+        $friends = DB::table('friendships as f')
             ->join('users as u', function ($join) use ($me) {
                 $join->on('u.id', '=', DB::raw('CASE WHEN f.lower_id = '.(int) $me.' THEN f.upper_id ELSE f.lower_id END'));
             })
             ->join('profiles as p', 'p.user_id', '=', 'u.id')
+            ->leftJoin('player_images as avatar', fn ($j) => $j->on('avatar.user_id', '=', 'u.id')->where('avatar.kind', 'avatar'))
+            ->leftJoin('friend_game_invites as i', fn ($j) => $j->on('i.friendship_id', '=', 'f.id')->where('i.expires_at', '>', now()))
+            ->leftJoin('games as g', fn ($j) => $j->on('g.id', '=', 'i.game_id')->where('g.status', 'waiting'))
             ->where(fn ($q) => $q->where('f.lower_id', $me)->orWhere('f.upper_id', $me))
-            ->orderBy('p.display_name')
-            ->get(['f.id', 'f.lower_id', 'f.lower_invited', 'f.accepted_at', 'u.name', 'p.display_name'])
+            ->select('f.id', 'f.lower_id', 'f.lower_invited', 'f.accepted_at', 'u.name', 'p.display_name', 'avatar.version as avatar', 'i.sender_id', 'g.id as game_id')
+            ->selectSub(DB::table('sessions')->selectRaw('MAX(last_activity)')->whereColumn('user_id', 'u.id'), 'last_seen');
+        return $friends->orderBy('p.display_name')->get()
             ->map(fn ($f) => ['id' => $f->id, 'name' => $f->name, 'display_name' => $f->display_name,
+                'avatar' => $f->avatar, 'online' => $f->accepted_at && $f->last_seen >= now()->subMinutes(2)->timestamp,
+                'invite' => $f->game_id ? ($f->sender_id == $me ? 'sent' : 'received') : null,
                 'status' => $f->accepted_at ? 'accepted' : ($this->isSender($f, $me) ? 'outgoing' : 'incoming')]);
     }
 

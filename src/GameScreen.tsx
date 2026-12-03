@@ -6,6 +6,7 @@ import { UnitCard } from "./UnitCard";
 import { Link, useNavigate } from "react-router";
 
 import { Standings } from "./Standings";
+import { useSession } from "./pages/Layout";
 import { GameDialog } from "./GameDialog";
 import { useCardDrag } from "./useCardDrag";
 import { TimingIcon } from "./TimingIcon";
@@ -65,6 +66,7 @@ const phaseNames = {
   finished: "Eredmény",
 };
 export function GameScreen({ matchId }: { matchId?: number }) {
+  const {user, showFriends} = useSession();
   const navigate = useNavigate();
   const { socket, state, setState, connected, error, setError, busy, setBusy } =
     useGameConnection(matchId);
@@ -531,6 +533,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
           </div>
         )}
         <nav className="game-nav" aria-label="Játék menü">
+          {state && user && <button type="button" aria-label="Barátok" title="Barátok" onClick={showFriends}><GameIcon name="players" size={19}/></button>}
           {compact && state && (
             <button
               aria-label="Tabella"

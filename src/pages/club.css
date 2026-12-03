@@ -1,0 +1,1085 @@
+@font-face {
+  font-family: "Archivo Black";
+  src: url("/fonts/archivo-black.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 400;
+}
+:root {
+  --club-ink: #481629;
+  --club-red: #9c193d;
+  --club-paper: #fff8e9;
+  --club-yellow: #fed586;
+  --club-mint: #c9e6af;
+  --club-pink: #f4b4bb;
+  --club-blue: #b6dadd;
+  --club-rule: #cebaa4;
+  --club-display: "Archivo Black", Arial, sans-serif;
+  --club-text: "Nunito Sans", Arial, sans-serif;
+}
+html:has(.club-site, .game-route .is-lobby),
+body:has(.club-site, .game-route .is-lobby),
+#root:has(.club-site, .game-route .is-lobby) {
+  height: auto;
+  overflow: visible;
+  min-width: 0;
+}
+.club-site,
+.club-header,
+.club-footer,
+.practice-hall,
+.friend-drawer,
+.atlas-panel {
+  background: var(--club-paper);
+  color: var(--club-ink);
+  font: 16px/1.48 var(--club-text);
+  color-scheme: light;
+}
+.club-site {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.club-site > main {
+  flex: 1;
+}
+:is(
+    .club-site,
+    .club-header,
+    .club-footer,
+    .practice-hall,
+    .friend-drawer,
+    .atlas-panel
+  )
+  :focus-visible {
+  outline: 3px solid #006276;
+  outline-offset: 3px;
+}
+:is(
+    .club-site,
+    .club-header,
+    .club-footer,
+    .practice-hall,
+    .friend-drawer,
+    .atlas-panel
+  )
+  a {
+  color: inherit;
+}
+:is(.club-site, .practice-hall, .friend-drawer, .atlas-panel)
+  :is(button, input, select, textarea),
+.club-header :is(summary, button) {
+  font: inherit;
+  letter-spacing: normal;
+  text-shadow: none;
+  box-shadow: none;
+  border-radius: 4px;
+}
+:is(.club-site, .practice-hall, .friend-drawer, .atlas-panel) button,
+.club-header button {
+  min-height: 42px;
+  padding: 8px 15px;
+  font-weight: 800;
+  border: 1px solid var(--club-rule);
+  color: var(--club-ink);
+  background: var(--club-paper);
+  cursor: pointer;
+}
+:is(.club-site, .practice-hall, .friend-drawer, .atlas-panel) button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+:is(.club-site, .practice-hall, .friend-drawer) :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  color: var(--club-ink);
+  background: #fffdfa;
+  border: 1px solid #90726a;
+}
+:is(.club-site, .practice-hall, .friend-drawer) textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+:is(.club-site, .practice-hall, .friend-drawer) label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 750;
+  color: var(--club-ink);
+}
+:is(.club-site, .friend-drawer) fieldset {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 36rem;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+:is(.club-site, .friend-drawer) fieldset button {
+  justify-self: start;
+  color: white;
+  background: var(--club-red);
+  border-color: var(--club-red);
+}
+:is(.club-site, .practice-hall) .club-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8rem;
+  width: fit-content;
+  min-height: 48px;
+  padding: 0.8rem 1.6rem;
+  border: 0;
+  background: var(--club-red);
+  color: #fff8e9;
+  border-radius: 4px;
+  font: 800 17px var(--club-text);
+  text-decoration: none;
+  text-shadow: none;
+}
+.club-header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  gap: 3vw;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px max(5vw, calc((100% - 1480px) / 2));
+  border-bottom: 1px solid var(--club-ink);
+}
+.club-wordmark {
+  display: inline-block;
+  font: 400 24px/0.76 var(--club-display);
+  letter-spacing: -0.085em;
+  text-decoration: none;
+}
+.club-wordmark span {
+  color: var(--club-red);
+}
+.club-nav,
+.club-account {
+  display: flex;
+  gap: clamp(0.85rem, 2.4vw, 2.5rem);
+  align-items: center;
+}
+.club-header :is(.club-nav, .club-account) a {
+  text-decoration: none;
+  font-weight: 800;
+}
+.club-header .club-nav a {
+  padding-block: 0.6rem;
+}
+.club-header .active,
+.club-header a:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 0.3em;
+}
+.club-account {
+  gap: 1rem;
+}
+.club-header .register-link,
+.friends-toggle {
+  border: 1px solid var(--club-ink);
+  border-radius: 4px;
+  padding: 0.55rem 1rem;
+}
+.club-header .friends-toggle {
+  border-color: var(--club-ink);
+  background: transparent;
+  color: var(--club-ink);
+  font-weight: 800;
+}
+.account-menu {
+  position: relative;
+}
+.account-menu summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--club-red);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+.account-menu img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-menu > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  display: grid;
+  min-width: 170px;
+  background: var(--club-paper);
+  border: 1px solid var(--club-ink);
+  padding: 8px;
+  z-index: 5;
+}
+.account-menu > div > * {
+  padding: 0.55rem;
+}
+.service-message {
+  padding: 0.5rem 5%;
+  margin: 0;
+  background: var(--club-mint);
+  color: var(--club-ink);
+}
+.tin-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.18fr);
+  align-items: center;
+  background: var(--club-yellow);
+  padding: clamp(20px, 3vw, 60px) max(3vw, calc((100vw - 1540px) / 2))
+    clamp(24px, 3vw, 54px) max(5vw, calc((100vw - 1480px) / 2));
+  overflow: hidden;
+}
+.cover-title {
+  z-index: 1;
+  padding-block: 1rem;
+}
+.cover-title h1,
+.practice-cover h1 {
+  margin: 0;
+  color: var(--club-red);
+  font: 400 clamp(64px, 9vw, 162px)/0.8 var(--club-display);
+  letter-spacing: -0.08em;
+  text-transform: uppercase;
+}
+.cover-title h1 span,
+.practice-cover h1 span {
+  display: block;
+}
+.cover-title p,
+.practice-cover p {
+  max-width: 35ch;
+  font-size: clamp(16px, 1.45vw, 22px);
+  line-height: 1.45;
+  margin: 1.6rem 0;
+}
+.tin-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.game-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1rem;
+  background: var(--club-red);
+  color: #fff3cc;
+  padding: clamp(14px, 1.6vw, 26px) 5%;
+}
+.game-facts :is(a, span) {
+  font-size: clamp(14px, 1.25vw, 19px);
+  font-weight: 750;
+  text-decoration: none;
+}
+.game-facts b {
+  font: 400 1.6em var(--club-display);
+  margin-inline-end: 0.32em;
+  vertical-align: -0.05em;
+}
+.game-facts a:hover,
+.cast-section header a:hover,
+.club-footer a:hover {
+  text-decoration: underline;
+}
+.cast-section {
+  width: min(90%, 1360px);
+  margin: clamp(44px, 6vw, 100px) auto;
+}
+.cast-section header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.cast-section h2,
+.school-story h2,
+.round-guide h2,
+.book-head h1,
+.site-page h1 {
+  font: 400 clamp(38px, 5vw, 84px)/0.96 var(--club-display);
+  letter-spacing: -0.065em;
+  margin: 0;
+  color: var(--club-red);
+}
+.cast-section header a {
+  font-weight: 800;
+  text-underline-offset: 0.25em;
+}
+.cast-line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 30px);
+}
+[data-person] {
+  --person: #efcb8d;
+}
+[data-person="original-3"] {
+  --person: #badaaf;
+}
+[data-person="original-1"] {
+  --person: #b7d8ed;
+}
+[data-person="original-2"] {
+  --person: #e9becd;
+}
+.cast-line .cast-film {
+  width: 100%;
+  padding: clamp(14px, 2.1vw, 36px);
+  position: relative;
+  background: var(--person);
+  border: 0;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+}
+.cast-film img {
+  display: block;
+  width: 52%;
+  height: auto;
+  transform: rotate(-4deg);
+  box-shadow: 4px 6px 0 #572d3626;
+}
+.cast-line article:nth-child(2) img {
+  transform: rotate(3deg);
+}
+.cast-film span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--club-paper);
+  color: var(--club-ink);
+  font-size: 13px;
+}
+.cast-line article > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0.8rem 0;
+  color: var(--club-ink);
+}
+.cast-line h3,
+.hero-entry h2 {
+  font: 400 clamp(20px, 2.6vw, 46px)/1 var(--club-display);
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.school-story {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  background: var(--club-mint);
+}
+.school-story img {
+  width: 100%;
+  height: 100%;
+  min-height: 290px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.school-story > div {
+  padding: clamp(24px, 4.5vw, 90px);
+  align-self: center;
+}
+.school-story p {
+  max-width: 38ch;
+  margin: 1.2rem 0 1.7rem;
+}
+.club-footer {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(28px, 4vw, 68px) 5%;
+  background: var(--club-ink);
+  color: var(--club-paper);
+}
+.club-footer .club-wordmark {
+  font-size: clamp(36px, 4vw, 64px);
+}
+.club-footer .club-wordmark span {
+  color: var(--club-yellow);
+}
+.club-footer p {
+  margin: 1rem 0 0;
+}
+.club-footer nav {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: end;
+}
+.club-footer a {
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+.book-head,
+.site-page,
+.round-guide,
+.album-spread,
+.arena-book > .arena-display {
+  width: min(90%, 1280px);
+  margin-inline: auto;
+}
+.book-head,
+.site-page {
+  padding-block: clamp(2rem, 4vw, 5rem);
+}
+.book-head p {
+  font-size: clamp(16px, 1.6vw, 22px);
+  margin: 1rem 0 0;
+  max-width: 52ch;
+}
+.album-book {
+  background: #fff5d5;
+  padding-bottom: 5vw;
+}
+.album-spread {
+  display: grid;
+  grid-template-columns: 0.7fr 1.05fr 1.1fr;
+  background: var(--club-paper);
+  border: 1px solid var(--club-rule);
+}
+.album-index {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: clamp(15px, 2vw, 32px);
+}
+.album-index button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: left;
+}
+.album-index button img {
+  width: 28px;
+  height: 37px;
+  object-fit: cover;
+}
+.album-index button[aria-pressed="true"] {
+  background: var(--club-ink);
+  color: white;
+}
+.album-index b {
+  margin-left: auto;
+}
+.album-index label {
+  font-size: 14px;
+  margin-top: 0.7rem;
+}
+.album-spread figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 3vw, 44px);
+  background: var(--person);
+}
+.album-spread figure img {
+  max-height: 50dvh;
+  max-width: 100%;
+  object-fit: contain;
+}
+.hero-entry {
+  align-self: center;
+  padding: clamp(20px, 3.8vw, 60px);
+}
+.hero-entry h2 {
+  font-size: clamp(35px, 4vw, 70px);
+}
+.hero-entry h3 {
+  margin: 1rem 0 0.4rem;
+}
+.hero-entry p {
+  margin: 0.3rem 0;
+}
+.hero-entry :is(strong, small) {
+  display: block;
+  margin: 0.75rem 0;
+}
+.hero-entry button {
+  margin-top: 1rem;
+}
+.arena-book {
+  background: var(--club-blue);
+  padding-bottom: 3rem;
+}
+.arena-display {
+  margin: 0;
+  background: var(--club-paper);
+  color: var(--club-ink);
+  border: 1px solid var(--club-ink);
+  padding: clamp(10px, 1.4vw, 22px);
+  position: relative;
+}
+.arena-window {
+  overflow: hidden;
+  max-height: 60dvh;
+}
+.arena-display picture,
+.arena-display img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arena-window img {
+  max-height: 60dvh;
+  object-fit: cover;
+}
+.arena-display figcaption,
+.atlas-panel header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 0.75rem;
+}
+.arena-display figcaption > span {
+  flex: 1;
+}
+.arena-display figcaption :is(strong, small) {
+  display: block;
+}
+.arena-display strong {
+  font: 400 clamp(23px, 3vw, 45px)/1.1 var(--club-display);
+  letter-spacing: -0.05em;
+}
+.arena-display button {
+  font: inherit;
+  color: var(--club-ink);
+  background: var(--club-paper);
+  border: 1px solid var(--club-rule);
+  padding: 6px 12px;
+  min-height: 42px;
+}
+.arena-display figcaption button {
+  width: 42px;
+  font-size: 23px;
+}
+.atlas-panel::backdrop {
+  background: #28131ac9;
+}
+.atlas-panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 940px);
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--club-ink);
+}
+.atlas-panel header {
+  justify-content: space-between;
+}
+.atlas-panel h2 {
+  margin: 0;
+  color: var(--club-ink);
+}
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.atlas-option img {
+  width: 100%;
+}
+.atlas-option[aria-pressed="true"] {
+  outline: 2px solid var(--club-red);
+  outline-offset: -2px;
+}
+.round-guide {
+  padding-block: 3rem;
+}
+.round-guide dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 2rem 0;
+}
+.round-guide dt {
+  font-weight: 800;
+  font-size: 22px;
+}
+.round-guide dd {
+  margin: 0.5rem 0 0;
+}
+.game-route:has(.in-game) > :is(.club-header, .club-footer, .service-message) {
+  display: none;
+}
+.game-route .app-shell.is-lobby,
+.game-route .app-shell.is-lobby .game-layout {
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  background: var(--club-paper);
+}
+.game-route .app-shell.is-lobby > .masthead {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 0;
+  height: auto;
+  padding: 5px 5%;
+  background: #c9e6af;
+  color: var(--club-ink);
+  border: 0;
+}
+.is-lobby .masthead .wordmark {
+  display: none;
+}
+.is-lobby .masthead .game-nav {
+  margin: 0;
+  gap: 7px;
+}
+.is-lobby .masthead .game-nav button {
+  min-height: 36px;
+  color: var(--club-ink);
+  background: var(--club-paper);
+  border: 1px solid #9cad88;
+  box-shadow: none;
+}
+.practice-connection {
+  display: block;
+  margin-top: 0.7rem;
+  font-weight: 700;
+}
+.is-lobby .feedback {
+  pointer-events: none;
+}
+.is-lobby .feedback button {
+  pointer-events: auto;
+}
+.practice-cover {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  background: var(--club-mint);
+}
+.practice-cover > div {
+  padding: clamp(24px, 5vw, 86px);
+}
+.practice-cover h1 {
+  font-size: clamp(42px, 5.3vw, 88px);
+}
+.practice-cover img {
+  width: 100%;
+  height: 100%;
+  max-height: 620px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.practice-options {
+  margin-top: 1rem;
+}
+.practice-options summary {
+  width: fit-content;
+  cursor: pointer;
+  text-underline-offset: 0.2em;
+  text-decoration: underline;
+}
+.practice-options label {
+  margin-top: 0.7rem;
+}
+.practice-explore {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: 4vw 5%;
+}
+.practice-explore .entry-card {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--club-ink);
+  box-shadow: none;
+  text-shadow: none;
+}
+.practice-explore .entry-card h2 {
+  font: 400 clamp(28px, 3.6vw, 58px)/1 var(--club-display);
+  color: var(--club-red);
+}
+.practice-explore .entry-card a {
+  display: inline-block;
+  font-weight: 800;
+  margin: 1rem 0;
+}
+.site-page {
+  max-width: 1040px;
+  min-height: 57dvh;
+  overflow-wrap: anywhere;
+}
+.site-page h2,
+.friend-drawer h2 {
+  font: 400 clamp(22px, 2.5vw, 38px)/1.1 var(--club-display);
+  letter-spacing: -0.055em;
+  color: var(--club-ink);
+}
+.site-page h3 {
+  color: var(--club-ink);
+}
+.site-page form {
+  margin: 1.25rem 0;
+}
+.site-page nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+}
+.site-page a {
+  text-underline-offset: 0.25em;
+}
+.site-page :is([role="status"], [role="alert"]):empty {
+  display: none;
+}
+.site-page section + section {
+  margin-top: 1.6rem;
+}
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 4vw, 85px);
+  align-items: stretch;
+}
+.auth-art {
+  overflow: hidden;
+}
+.auth-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.auth-fields {
+  padding: 1rem 0;
+  align-self: center;
+}
+.auth-fields h1 {
+  font-size: clamp(30px, 4vw, 58px);
+}
+.portal-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.ranking-page > label {
+  max-width: 30rem;
+}
+.ranking-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+.ranking-list li {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-top: 1px solid var(--club-rule);
+  padding: 0.85rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-list li > a {
+  font-weight: bold;
+}
+.admin-page nav {
+  padding-block: 1.2rem;
+  border-bottom: 1px solid var(--club-rule);
+}
+.admin-page nav a.active {
+  font-weight: bold;
+}
+.admin-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.admin-totals dd {
+  font: 400 2.4rem var(--club-display);
+  margin: 0;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.55fr) 1fr;
+  align-items: center;
+  gap: 3vw;
+  padding: 1.5rem;
+  background: var(--club-blue);
+  margin-top: 1.25rem;
+}
+.studio-poster {
+  width: min(100%, 260px);
+  justify-self: center;
+}
+.studio-reference {
+  max-width: 100%;
+  max-height: 240px;
+}
+.room-header {
+  padding-bottom: 1.5rem;
+}
+.room-header p {
+  max-width: 48ch;
+  font-size: 1.2rem;
+}
+.room-options {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+}
+.room-options section,
+.room-options section + section {
+  margin: 0;
+  padding: clamp(18px, 3vw, 48px);
+  background: var(--club-blue);
+}
+.room-options section + section {
+  background: var(--club-mint);
+}
+.room-options section h2 {
+  margin-top: 0;
+}
+.room-seats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.room-seats li {
+  padding: 10px 14px;
+  background: var(--club-mint);
+  font-weight: bold;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.club-site, .club-header, .practice-hall, .friend-drawer) :is(button, a) {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      transform 0.16s;
+  }
+  .club-cta:hover,
+  .cast-film:hover img {
+    transform: translateY(-3px);
+  }
+  .cast-film img {
+    transition: transform 0.22s;
+  }
+  .arena-window,
+  .hero-entry,
+  .album-spread figure img,
+  .club-site > main {
+    animation: club-enter 0.22s ease-out;
+  }
+  @keyframes club-enter {
+    from {
+      opacity: 0.55;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .club-header {
+    padding: 12px 4%;
+    gap: 12px;
+  }
+  .club-nav {
+    gap: 0.8rem;
+  }
+  .album-spread {
+    grid-template-columns: 1fr 1fr;
+  }
+  .album-index {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .album-index label {
+    margin: 0;
+    flex: 1;
+    min-width: 145px;
+  }
+  .practice-cover {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .club-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 10px 5% 0;
+  }
+  .club-wordmark {
+    font-size: 21px;
+  }
+  .club-account {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.6rem;
+  }
+  .club-account a {
+    font-size: 14px;
+  }
+  .club-nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+    border-top: 1px solid var(--club-rule);
+    font-size: 14px;
+  }
+  .tin-cover {
+    grid-template-columns: 1fr;
+    padding: 22px 5% 12px;
+  }
+  .cover-title h1 {
+    font-size: clamp(50px, 14vw, 82px);
+    line-height: 0.98;
+  }
+  .cover-title h1 span {
+    display: inline;
+  }
+  .cover-title p {
+    margin: 1rem 0;
+    max-width: 38ch;
+  }
+  .tin-art {
+    width: 100%;
+    max-height: 37dvh;
+    object-fit: contain;
+  }
+  .game-facts {
+    text-align: center;
+    align-items: start;
+    padding: 14px 4%;
+    gap: 0.6rem;
+  }
+  .game-facts :is(a, span) {
+    font-size: 12px;
+    line-height: 1.25;
+    flex: 1;
+  }
+  .game-facts b {
+    display: block;
+    margin: 0;
+    font-size: 23px;
+  }
+  .cast-section header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .cast-line {
+    gap: 6px;
+  }
+  .cast-line .cast-film {
+    padding: 10px 3px;
+  }
+  .cast-film img {
+    width: 74%;
+  }
+  .cast-film span {
+    right: 3px;
+    bottom: 3px;
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+  .cast-line article > div {
+    display: grid;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .cast-line h3 {
+    font-size: 19px;
+  }
+  .school-story,
+  .practice-cover,
+  .practice-explore,
+  .auth-page,
+  .room-options {
+    grid-template-columns: 1fr;
+  }
+  .school-story img,
+  .practice-cover img {
+    min-height: 0;
+    aspect-ratio: 2.5;
+    object-fit: cover;
+  }
+  .school-story > div {
+    padding: 28px 5%;
+  }
+  .club-footer {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .club-footer nav {
+    justify-items: start;
+  }
+  .album-spread {
+    grid-template-columns: 1fr;
+  }
+  .album-index button {
+    min-width: 0;
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+  .album-index button img {
+    width: 20px;
+    height: 28px;
+  }
+  .album-index label {
+    flex-basis: 100%;
+  }
+  .album-spread figure img {
+    max-height: 38dvh;
+  }
+  .round-guide dl {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .practice-explore {
+    gap: 2rem;
+    padding-block: 2rem;
+  }
+  .auth-art {
+    height: 140px;
+  }
+  .auth-page {
+    gap: 12px;
+  }
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .studio-poster {
+    max-height: 42dvh;
+    object-fit: contain;
+  }
+}

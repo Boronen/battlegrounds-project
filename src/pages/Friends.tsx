@@ -1,49 +1,68 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
-import { Link } from "react-router";
-import { api } from "../api";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router";
+import { api, type Account } from "../api";
+import { Chat } from "./Chat";
 import { Field, Form } from "./forms";
 import { useSession } from "./Layout";
 
 type Friend = {
   id: number;
-  name: string;
   display_name: string;
+  name: string;
+  avatar: string | null;
+  online: boolean;
   status: "accepted" | "incoming" | "outgoing";
+  invite: "sent" | "received" | null;
 };
-type Message = {
-  id: number;
-  sender_id: number;
-  body: string;
-  created_at: string;
-};
+
+function Face({ friend }: { friend: Friend }) {
+  return (
+    <span className="friend-face" aria-hidden="true">
+      {friend.avatar ? (
+        <img src={"/api/images/" + friend.avatar} alt="" />
+      ) : (
+        friend.display_name.slice(0, 1)
+      )}
+    </span>
+  );
+}
 
 export function Friends() {
   const { user } = useSession();
-  const [friends, setFriends] = useState<Friend[]>();
-  const [selected, setSelected] = useState<number>();
+  return (
+    <main className="site-page friends-page">
+      <h1>Barátok</h1>
+      {user && <FriendsPanel key={user.id} user={user} />}
+    </main>
+  );
+}
+
+export function FriendsPanel({
+  user,
+  onNavigate,
+}: {
+  user: Account;
+  onNavigate?: () => void;
+}) {
+  const navigate = useNavigate();
+  const [list, setList] = useState<Friend[]>();
+  const [selection, select] = useState<number>();
+  const [view, setView] = useState<"actions" | "chat" | "remove">("actions");
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
-  const refresh = () => setVersion((value) => value + 1);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function read() {
       try {
-        const list = await api<Friend[]>("friends");
-        if (active) {
-          setFriends(list);
-          setError("");
-        }
+        const rows = await api<Friend[]>("friends");
+        if (active) setList(rows);
       } catch (e) {
         if (active) setError((e as Error).message);
       } finally {
-        if (active) timer = setTimeout(read, 5000);
+        if (active) timer = setTimeout(read, 4000);
       }
     }
     void read();
@@ -51,240 +70,201 @@ export function Friends() {
       active = false;
       clearTimeout(timer);
     };
-  }, [version, user?.id]);
-  const current = friends?.find(
-    (f) => f.id === selected && f.status === "accepted",
-  );
-  async function respond(id: number, action: string) {
+  }, [version, user.id]);
+  const friend = list?.find((f) => f.id === selection);
+  function open(f: Friend) {
+    select(f.id);
+    setAdding(false);
+    setView("actions");
+    setError("");
+  }
+  async function act(
+    f: Friend,
+    action: "invite" | "join" | "remove" | "accept",
+  ) {
+    setBusy(true);
+    setError("");
     try {
-      await api("friends/" + id, "PATCH", { action });
-      refresh();
+      if (action === "invite" || action === "join") {
+        await api("friends/" + f.id + "/" + action, "POST");
+        if (action === "join") {
+          onNavigate?.();
+          navigate("/lobbi");
+        }
+      } else {
+        await api("friends/" + f.id, "PATCH", { action });
+        if (action === "remove") select(undefined);
+      }
+      setVersion((v) => v + 1);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   }
   return (
-    <main className="site-page">
-      <h1>Barátok</h1>
-      <div className="friends-layout">
-        <aside>
-          <Form
-            label="Meghívó küldése"
-            submit={async (values) => {
-              await api("friends", "POST", values);
-              refresh();
-            }}
-          >
-            <Field name="name" label="Játékos felhasználóneve" />
-          </Form>
-          <Link to="/ranglista">Játékos keresése a ranglistán</Link>
-          <p role="status">{error}</p>
-          {!friends && !error && <p>Barátlista betöltése…</p>}
-          {friends && (
-            <>
-              <h2>Meghívók</h2>
-              {!friends.some((f) => f.status !== "accepted") && (
-                <p>Nincs függő meghívó.</p>
-              )}
-              {friends
-                .filter((f) => f.status !== "accepted")
-                .map((f) => (
-                  <div className="friend-row" key={f.id}>
-                    <Link to={"/profil/" + f.name}>{f.display_name}</Link>
-                    <small>
-                      {f.status === "incoming"
-                        ? "Beérkezett meghívó"
-                        : "Elküldött meghívó"}
-                    </small>
-                    <div>
-                      {f.status === "incoming" && (
-                        <button onClick={() => respond(f.id, "accept")}>
-                          Elfogadás
-                        </button>
-                      )}
-                      <button onClick={() => respond(f.id, "remove")}>
-                        {f.status === "incoming" ? "Elutasítás" : "Visszavonás"}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              <h2>Beszélgetések</h2>
-              {!friends.some((f) => f.status === "accepted") && (
-                <p>Elfogadott meghívó után itt nyithatsz chatet.</p>
-              )}
-              {friends
-                .filter((f) => f.status === "accepted")
-                .map((f) => (
-                  <button
-                    key={f.id}
-                    className="friend-choice"
-                    aria-pressed={selected === f.id}
-                    onClick={() => setSelected(f.id)}
-                  >
-                    {f.display_name}
-                  </button>
-                ))}
-            </>
-          )}
-        </aside>
-        {current && user ? (
-          <Chat
-            key={current.id}
-            friend={current}
-            me={user.id}
-            close={() => setSelected(undefined)}
-          />
-        ) : (
-          <div className="chat-empty">
-            <h2>Üzenetek</h2>
-            <p>Válassz egy barátot a beszélgetés megnyitásához.</p>
-          </div>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function Chat({
-  friend,
-  me,
-  close,
-}: {
-  friend: Friend;
-  me: number;
-  close: () => void;
-}) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [ready, setReady] = useState(false);
-  const [older, setOlder] = useState(false);
-  const [loadingOlder, setLoadingOlder] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
-  const [pollError, setPollError] = useState("");
-  const [actionError, setActionError] = useState("");
-  const history = useRef<HTMLDivElement>(null);
-  const follow = useRef(true);
-  const previousHeight = useRef<number | null>(null);
-  const path = "friends/" + friend.id + "/messages";
-  const merge = useCallback((incoming: Message[]) => {
-    if (!incoming.length) return;
-    setMessages((existing) => {
-      const byId = new Map(existing.map((message) => [message.id, message]));
-      for (const message of incoming) byId.set(message.id, message);
-      return [...byId.values()].sort((a, b) => a.id - b.id);
-    });
-  }, []);
-  useEffect(() => {
-    let active = true,
-      cursor: number | undefined,
-      timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try {
-        const page = await api<Message[]>(
-          cursor === undefined ? path : path + "?after=" + cursor,
-        );
-        if (!active) return;
-        if (cursor === undefined) setOlder(page.length === 50);
-        cursor = page.at(-1)?.id ?? cursor ?? 0;
-        merge(page);
-        setReady(true);
-        setPollError("");
-      } catch (e) {
-        if (active) setPollError((e as Error).message);
-      } finally {
-        if (active) timer = setTimeout(poll, 1800);
-      }
-    }
-    void poll();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [merge, path]);
-  useEffect(() => {
-    const node = history.current;
-    if (!node) return;
-    if (previousHeight.current !== null) {
-      node.scrollTop += node.scrollHeight - previousHeight.current;
-      previousHeight.current = null;
-    } else if (follow.current) node.scrollTop = node.scrollHeight;
-  }, [messages]);
-  async function earlier() {
-    setLoadingOlder(true);
-    try {
-      const batch = await api<Message[]>(path + "?before=" + messages[0].id);
-      if (batch.length)
-        previousHeight.current = history.current?.scrollHeight ?? null;
-      merge(batch);
-      setOlder(batch.length === 50);
-      setActionError("");
-    } catch (e) {
-      setActionError((e as Error).message);
-    } finally {
-      setLoadingOlder(false);
-    }
-  }
-  async function send(event: FormEvent) {
-    event.preventDefault();
-    if (sending || !draft.trim()) return;
-    setSending(true);
-    setActionError("");
-    try {
-      const message = await api<Message>(path, "POST", { body: draft.trim() });
-      follow.current = true;
-      merge([message]);
-      setDraft("");
-    } catch (e) {
-      setActionError((e as Error).message);
-    } finally {
-      setSending(false);
-    }
-  }
-  return (
-    <section className="chat-window" aria-label="Privát beszélgetés">
-      <header>
-        <h2>{friend.display_name}</h2>
-        <button onClick={close}>Bezárás</button>
-      </header>
-      {older && (
-        <button disabled={loadingOlder} onClick={earlier}>
-          Korábbi üzenetek
+    <div className="social-desk">
+      <aside className="social-list" aria-label="Barátlista">
+        <button
+          className="add-friend"
+          onClick={() => {
+            setAdding(true);
+            select(undefined);
+            setError("");
+          }}
+        >
+          + Barát hozzáadása
         </button>
-      )}
-      <div
-        className="chat-history"
-        role="log"
-        aria-label="Üzenetek"
-        ref={history}
-        onScroll={(e) => {
-          const node = e.currentTarget;
-          follow.current =
-            node.scrollHeight - node.clientHeight - node.scrollTop < 50;
-        }}
-      >
-        {!messages.length && (
-          <p>{ready ? "Írd meg az első üzenetet." : "Üzenetek betöltése…"}</p>
-        )}
-        {messages.map((m) => (
-          <div key={m.id} className={m.sender_id === me ? "mine" : "theirs"}>
-            <small>{m.sender_id === me ? "Te" : friend.display_name}</small>
-            <p>{m.body}</p>
-          </div>
+        {list?.map((f) => (
+          <button
+            key={f.id}
+            className="person-row"
+            aria-pressed={f.id === selection}
+            onClick={() => open(f)}
+          >
+            <Face friend={f} />
+            <span>
+              <b>{f.display_name}</b>
+              <small>
+                {f.status === "incoming"
+                  ? "Barátkérelem"
+                  : f.status === "outgoing"
+                    ? "Kérelem elküldve"
+                    : f.invite === "received"
+                      ? "Játékmeghívó"
+                      : f.online
+                        ? "Online"
+                        : "Offline"}
+              </small>
+            </span>
+            {f.online && <i className="online-dot" aria-hidden="true" />}
+          </button>
         ))}
+        {!list && !error && <p>Betöltés…</p>}
+        {list?.length === 0 && <p>A barátlistád még üres.</p>}
+      </aside>
+      <div className="social-detail">
+        {adding ? (
+          <>
+            <h3>Barát hozzáadása</h3>
+            <Form
+              label="Meghívó küldése"
+              submit={async (values) => {
+                await api("friends", "POST", values);
+                setVersion((v) => v + 1);
+              }}
+            >
+              <Field name="name" label="Játékos felhasználóneve" />
+            </Form>
+            <Link to="/ranglista" onClick={onNavigate}>
+              Keresés a ranglistán ↗
+            </Link>
+          </>
+        ) : friend ? (
+          <>
+            <div className="pal-head">
+              <Face friend={friend} />
+              <div>
+                <h3>{friend.display_name}</h3>
+                <small>
+                  {friend.status === "accepted"
+                    ? friend.online
+                      ? "Online"
+                      : "Offline"
+                    : "Barátkérelem"}
+                </small>
+              </div>
+            </div>
+            <nav className="pal-actions" aria-label="Játékosműveletek">
+              <Link
+                to={"/profil/" + encodeURIComponent(friend.name)}
+                onClick={onNavigate}
+              >
+                Profil <span>↗</span>
+              </Link>
+              {friend.status === "accepted" ? (
+                <>
+                  <button
+                    disabled={busy || friend.invite === "sent"}
+                    onClick={() =>
+                      act(
+                        friend,
+                        friend.invite === "received" ? "join" : "invite",
+                      )
+                    }
+                  >
+                    {friend.invite === "received"
+                      ? "Csatlakozás a játékhoz"
+                      : friend.invite === "sent"
+                        ? "Játékmeghívó elküldve"
+                        : "Meghívás játékba"}
+                  </button>
+                  {friend.invite === "sent" && (
+                    <Link to="/lobbi" onClick={onNavigate}>
+                      Saját szobám ↗
+                    </Link>
+                  )}
+                  <button
+                    aria-pressed={view === "chat"}
+                    onClick={() => setView("chat")}
+                  >
+                    Üzenet
+                  </button>
+                  <button onClick={() => setView("remove")}>Törlés</button>
+                </>
+              ) : (
+                <>
+                  {friend.status === "incoming" && (
+                    <button
+                      disabled={busy}
+                      onClick={() => act(friend, "accept")}
+                    >
+                      Elfogadás
+                    </button>
+                  )}
+                  <button disabled={busy} onClick={() => act(friend, "remove")}>
+                    {friend.status === "incoming"
+                      ? "Elutasítás"
+                      : "Visszavonás"}
+                  </button>
+                </>
+              )}
+            </nav>
+            {view === "chat" && friend.status === "accepted" && (
+              <Chat
+                key={friend.id}
+                friend={friend}
+                me={user.id}
+                close={() => setView("actions")}
+              />
+            )}
+            {view === "remove" && (
+              <div className="remove-pal">
+                <p>
+                  Törlöd {friend.display_name} játékost a barátaid közül? A
+                  közös üzenetek is törlődnek.
+                </p>
+                <button disabled={busy} onClick={() => act(friend, "remove")}>
+                  Igen, törlöm
+                </button>
+                <button onClick={() => setView("actions")}>Mégsem</button>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="pal-empty">
+            <h3>Kivel játszol?</h3>
+            <p>
+              Válassz játékost a listáról a profiljához, játékmeghíváshoz vagy
+              üzenethez.
+            </p>
+            <Link to="/profil" onClick={onNavigate}>
+              Saját profil ↗
+            </Link>
+          </div>
+        )}
+        {error && <p role="alert">{error}</p>}
       </div>
-      <form onSubmit={send}>
-        <label>
-          Üzenet
-          <input
-            value={draft}
-            maxLength={2000}
-            disabled={sending}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-        </label>
-        <button disabled={sending || !draft.trim()}>Küldés</button>
-      </form>
-      <span role="status">{actionError || pollError}</span>
-    </section>
+    </div>
   );
 }

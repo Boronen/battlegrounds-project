@@ -37,7 +37,7 @@ A kezdőlapról elérhető az arénabemutató és a 35 hős albuma. Gergő, Dáv
 
 Meglévő Laravel-adatbázis frissítéséhez az eredeti alkalmazáskulccsal és adatbázis-kapcsolattal futtasd a `php artisan migrate --seed --force` parancsot a backend könyvtárban. A hősfiókokat a seeder hozza létre. Az admin a `/#/admin/hosfiokok` oldalon adhat ki személyes, egyszer használatos meghívót. A hős tulajdonosa a `/#/hos-aktivalas` oldalon állítja be a saját e-mail-címét és jelszavát, onnan a privát hősműhelybe kerül.
 
-A profilon JPG-, PNG-, WebP- és GIF-fájl tölthető fel. Az elfogadott barátmeghívó után a két játékos a `/#/baratok` alatt írhat egymásnak. A fióktörlést a játékos a profilján kérheti és 72 órán át visszavonhatja. A határidő után a Laravel percenként futó ütemezője véglegesíti a törlést.
+A profilon JPG-, PNG-, WebP- és GIF-fájl tölthető fel. A Barátok gombbal játék közben is megnyitható a barátlista. A kiválasztott barát profilja, játékmeghívója és beszélgetése ugyanerről a panelről érhető el. A játékmeghívó 15 percig érvényes, elfogadásakor mindkét játékos ugyanabba a privát szobába kerül. A fióktörlést a játékos a profilján kérheti és 72 órán át visszavonhatja. A határidő után a Laravel percenként futó ütemezője véglegesíti a törlést.
 
 ## A kód felépítése
 
@@ -115,7 +115,7 @@ A rövid harci hangok és a sorozatokhoz tartozó bejátszások helyi hangfájlo
 
 A támadó a célpont közepéig mozdul, majd visszatér a saját helyére. Az ütközéshez irányított visszalökés, rövid rázkódás, szikrák és sebzésszámok tartoznak. A mozgás sebessége a tesztpadon állítható, a csökkentett mozgás beállítása továbbra is támogatott.
 
-A betűtípusok helyben vannak a `public/fonts/` mappában, a hozzájuk tartozó OFL-licencekkel. A játékgrafikák a public/art könyvtárban találhatók, a Higgsfieldben készültek.
+A betűtípusok helyben vannak a `public/fonts/` mappában, a hozzájuk tartozó OFL-licencekkel. A portál tolltartó-arénája és iskolaudvara, valamint a játékhoz készült grafikák a `public/art/` könyvtárban találhatók.
 
 ## Projektterv
 

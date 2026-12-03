@@ -1,0 +1,374 @@
+.profile-header {
+  display: block;
+  background: var(--club-paper);
+  border: 1px solid var(--club-rule);
+  position: relative;
+  margin: 0 0 1.4rem;
+  overflow: hidden;
+}
+.profile-banner {
+  display: block;
+  width: 100%;
+  height: clamp(125px, 20vw, 275px);
+  object-fit: cover;
+}
+.profile-identity {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: clamp(14px, 2vw, 30px);
+  margin: -38px 0 0;
+  padding: 0 clamp(16px, 3vw, 40px) 18px;
+}
+.avatar-ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(78px, 11vw, 135px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid var(--club-paper);
+  background: var(--club-pink);
+  overflow: hidden;
+}
+.avatar-ring .profile-face {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-ring .game-icon {
+  width: 52%;
+  height: auto;
+}
+.profile-identity > div:last-child {
+  min-width: 0;
+  padding-top: 46px;
+}
+.profile-identity h1 {
+  font-size: clamp(28px, 4.2vw, 62px);
+  overflow-wrap: anywhere;
+}
+.profile-identity small,
+.profile-identity span {
+  display: block;
+  color: var(--club-ink);
+  font-weight: 750;
+}
+.profile-bio {
+  margin: 0;
+  padding: 1rem clamp(16px, 3vw, 40px);
+  border-top: 1px solid var(--club-rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-page nav {
+  padding-block: 0.65rem;
+}
+.profile-uploads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 45px);
+  padding: clamp(16px, 2.4vw, 36px);
+  background: var(--club-mint);
+  margin: 1rem 0 2rem;
+}
+.profile-uploads form {
+  margin: 0;
+}
+.profile-page > section {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--club-rule);
+}
+.friend-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(610px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: -4px 0 22px #32192c29;
+  overflow: auto;
+}
+.friend-drawer::backdrop {
+  background: #2816246b;
+}
+.drawer-paper {
+  min-height: 100%;
+}
+.drawer-paper > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  background: var(--club-red);
+  color: var(--club-paper);
+}
+.drawer-paper > header h2 {
+  margin: 0;
+  color: inherit;
+}
+.drawer-paper > header button {
+  min-width: 42px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+}
+.social-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(145px, 0.55fr);
+  grid-template-areas: "detail list";
+  align-items: stretch;
+  min-height: 320px;
+}
+.friends-page > .social-desk {
+  margin-block: 1.5rem;
+  border: 1px solid var(--club-rule);
+}
+.social-list {
+  grid-area: list;
+  background: var(--club-mint);
+  padding: 12px;
+  min-width: 0;
+}
+.social-desk .add-friend {
+  margin: 0 0 10px;
+  width: 100%;
+  font-size: 14px;
+  background: var(--club-ink);
+  border: 0;
+  color: var(--club-paper);
+}
+.social-desk .person-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  min-height: 52px;
+  padding: 7px 4px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #81936f;
+  border-radius: 0;
+}
+.person-row[aria-pressed="true"] {
+  background: var(--club-paper);
+}
+.person-row > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.person-row b,
+.person-row small {
+  display: block;
+  font-size: 14px;
+}
+.person-row small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.friend-face {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #81213a;
+  color: var(--club-paper);
+  font-weight: 800;
+}
+.friend-face img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.online-dot {
+  width: 9px;
+  height: 9px;
+  background: #166646;
+  border-radius: 50%;
+  flex: none;
+}
+.social-detail {
+  grid-area: detail;
+  padding: clamp(14px, 2.2vw, 30px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.social-detail h3 {
+  margin: 0;
+  font: 400 clamp(18px, 2vw, 28px)/1.1 var(--club-display);
+  letter-spacing: -0.04em;
+}
+.social-detail a {
+  text-underline-offset: 0.2em;
+}
+.social-detail .pal-actions {
+  display: grid;
+  align-items: stretch;
+  gap: 0;
+  margin: 12px 0;
+}
+.pal-actions :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 4px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--club-rule);
+  border-radius: 0;
+  color: var(--club-ink);
+  text-decoration: none;
+  font-weight: 750;
+  text-align: left;
+}
+.pal-actions :is(a, button):hover,
+.pal-actions button[aria-pressed="true"] {
+  color: var(--club-red);
+  text-decoration: underline;
+}
+.pal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pal-head .friend-face {
+  width: 42px;
+  height: 42px;
+}
+.pal-head small {
+  font-weight: 700;
+}
+.pal-empty p {
+  max-width: 30ch;
+}
+.remove-pal {
+  padding: 0.85rem;
+  background: var(--club-pink);
+}
+.chat-window {
+  padding: 12px;
+  background: #f8e6d3;
+  min-width: 0;
+}
+.chat-window > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chat-window h2 {
+  font: 800 16px var(--club-text);
+  margin: 0;
+}
+.chat-window header button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 4px 6px;
+}
+.chat-history {
+  max-height: 38dvh;
+  min-height: 140px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.chat-history > div {
+  width: fit-content;
+  max-width: 92%;
+  margin: 7px 0;
+  padding: 7px 10px;
+  background: var(--club-paper);
+  border-radius: 6px;
+}
+.chat-history .mine {
+  margin-left: auto;
+  background: var(--club-ink);
+  color: var(--club-paper);
+}
+.chat-history p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-history small {
+  font-weight: 800;
+  font-size: 11px;
+}
+.chat-window form {
+  display: flex;
+  align-items: end;
+  gap: 5px;
+  margin: 6px 0;
+}
+.chat-window label {
+  min-width: 0;
+  flex: 1;
+}
+.chat-window form button {
+  color: var(--club-paper);
+  background: var(--club-red);
+  border-color: transparent;
+  padding-inline: 8px;
+}
+.social-detail [role="alert"] {
+  font-weight: bold;
+  color: var(--club-red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .friend-drawer[open] {
+    animation: open-friends 0.2s ease-out;
+  }
+  @keyframes open-friends {
+    from {
+      opacity: 0.6;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 640px) {
+  .profile-uploads {
+    grid-template-columns: 1fr;
+  }
+  .social-desk {
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 0.54fr);
+  }
+  .social-list {
+    padding: 7px;
+  }
+  .social-list .friend-face {
+    display: none;
+  }
+  .social-detail {
+    padding: 10px;
+  }
+  .social-list .add-friend {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .drawer-paper > header {
+    padding: 12px;
+  }
+  .chat-window {
+    padding: 7px;
+  }
+  .chat-window form {
+    display: grid;
+  }
+  .chat-window form button {
+    justify-self: start;
+  }
+}
