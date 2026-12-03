@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { createApp } from "../server/index";
 import { makeUnit } from "../shared/engine";
 import { fight } from "../shared/combat";
@@ -20,9 +20,9 @@ try {
   const m = session.match;
   for (const offers of [["original-2","original-12","original-26"],["original-4","original-1","original-3"]]) {
     m.players[0].heroOffers=offers;
-    await page.reload();
-    await page.locator(".hero-offer").first().waitFor();
-    assert.equal(await page.locator(".hero-fx-label").count(),offers.includes("original-3") ? 2 : 3);
+    server.io.to(session.token).emit("snapshot", session.snapshot());
+    await expect(page.locator(".hero-offer").first()).toHaveAttribute("data-hero-id", offers[0]);
+    await expect(page.locator(".hero-fx-label")).toHaveCount(offers.includes("original-3") ? 2 : 3);
   }
   await page.locator(".hero-offer").first().click();
   await page.locator(".shop .unit").first().click();
