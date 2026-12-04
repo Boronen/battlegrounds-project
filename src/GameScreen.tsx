@@ -1,3 +1,4 @@
+import { BattleTransition, useBattleTransition } from "./BattleTransition";
 import { CombatPlayback } from "./CombatPlayback";
 import "./combat-preview.css";
 import { useGameConnection } from "./useGameConnection";
@@ -65,8 +66,10 @@ const phaseNames = {
 };
 export function GameScreen({ matchId }: { matchId?: number }) {
   const navigate = useNavigate();
-  const { socket, state, setState, connected, error, setError, busy, setBusy } =
+  const { socket, state: liveState, setState, connected, error, setError, busy, setBusy } =
     useGameConnection(matchId);
+  const { pair, state, swap, finish } = useBattleTransition(liveState);
+  const enteringBattle = Boolean(pair);
   const onlineRoom =
     matchId && state
       ? {
@@ -102,8 +105,8 @@ export function GameScreen({ matchId }: { matchId?: number }) {
     [now, setNow] = useState(Date.now());
   const lastSeed = useRef<number | null>(null);
   const [replayResult, setReplayResult] = useState("");
-  const current = useRef(state);
-  current.current = state;
+  const current = useRef(liveState);
+  current.current = liveState;
   const auto = useRef(false);
   useEffect(() => {
     if (state) lastSeed.current = state.seed;
@@ -154,22 +157,22 @@ export function GameScreen({ matchId }: { matchId?: number }) {
   const beat = beats[Math.min(step, total - 1)];
   const beatKey = `${state?.matchId}:${state?.round}:${step}`;
   useEffect(() => {
-    if (state?.phase !== "combat" || !beat) return;
+    if (enteringBattle || state?.phase !== "combat" || !beat) return;
     if (beat.events.some((event) => event.type === "shield"))
       gameAudio.play("shield");
     else if (beat.events.some((event) => event.type === "damage"))
       gameAudio.play("hit");
     else if (beat.events.some((event) => event.type === "buff"))
       gameAudio.play("buff");
-  }, [beat, state?.phase]);
+  }, [beat, state?.phase, enteringBattle]);
   useEffect(() => {
-    if (state?.phase !== "combat" || paused || step >= total - 1) return;
+    if (enteringBattle || state?.phase !== "combat" || paused || step >= total - 1) return;
     const t = setTimeout(
       () => setStep((i) => Math.min(i + 1, total - 1)),
       (beat?.duration || 600) / speed,
     );
     return () => clearTimeout(t);
-  }, [state?.phase, total, step, paused, speed, beat]);
+  }, [state?.phase, total, step, paused, speed, beat, enteringBattle]);
   useEffect(() => {
     if (
       selected &&
@@ -186,7 +189,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
     return () => clearTimeout(timer);
   }, [arrival]);
   const send = async (action: Action) => {
-    if (!connected || !current.current || busy) return false;
+    if (enteringBattle || !connected || !current.current || busy) return false;
     setError("");
     setBusy(true);
     const playedUnit =
@@ -390,7 +393,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
       setPanel((previous) => (previous === "powers" ? null : previous));
   }, [you?.discover.length, rewardNeedsSpace]);
   const selectedInHand = you?.hand.some((u) => u.uid === selected);
-  const canAct = connected && state?.phase === "recruit" && !you?.ready;
+  const canAct = !enteringBattle && connected && state?.phase === "recruit" && !you?.ready;
   const play = (u: Unit) => {
     const ab = minionAbility(u);
     if (
@@ -512,6 +515,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
       onPointerDownCapture={() => void gameAudio.unlock()}
       onKeyDownCapture={() => void gameAudio.unlock()}
     >
+      {pair && <BattleTransition key={pair.key} pair={pair} swap={swap} finish={finish} />}
       <header className="masthead">
         <a className="wordmark" href="#/">
           Utolsó pad<span>Csatatér</span>
@@ -647,7 +651,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                 aria-label={`Játékaréna – ${arena.name}`}
               >
                 {state && (state.phase === "recruit" || state.phase === "combat") && <ArenaProp key={arena.id} id={arena.id}/>}
-                {state?.phase === "combat" && <CombatEntrance heroId={h?.id} key={state.matchId + state.round}/>}
+                {state?.phase === "combat" && state.round === 1 && <CombatEntrance heroId={h?.id} key={state.matchId + state.round}/>}
                 {state?.phase === "hero" && (
                   <div className="hero-selection">
                     <h1>Válassz hőst!</h1>
@@ -1063,7 +1067,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                     </div>
                   </div>
                 )}
-                {state?.phase === "combat" && beat && (
+                {!enteringBattle && state?.phase === "combat" && beat && (
                   <CombatPlayback
                     ownHeroId={h?.id}
                     enemyHeroId={state.opponent?.heroId}
@@ -1238,7 +1242,7 @@ export function GameScreen({ matchId }: { matchId?: number }) {
                   control("pause");
                   setStep((i) => Math.min(i + 1, total - 1));
                 }}
-                disabled={state?.phase !== "combat" || step >= total - 1}
+                disabled={enteringBattle || state?.phase !== "combat" || step >= total - 1}
               >
                 Esemény léptetése
               </button>
